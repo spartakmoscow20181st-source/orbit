@@ -316,6 +316,11 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .set-sec p{margin:0;font-size:13px;color:var(--muted)}
 .set-sec .btns{display:flex;flex-wrap:wrap;gap:8px}
 .sync-state{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.steps{margin:0;padding-left:20px;font-size:13px;color:var(--muted);display:grid;gap:4px}.steps b{color:var(--text)}
+a.btn{text-decoration:none;color:inherit}
+.banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px 10px 16px;margin:-4px 0 14px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--s-waiting) 55%,transparent);background:color-mix(in srgb,var(--s-waiting) 8%,var(--panel));font-size:14px}
+.banner svg{color:var(--s-waiting)}.banner span{flex:1;min-width:200px}
+.banner .btn{height:40px}
 .sync-state.err{color:var(--danger)}.sync-state.ok{color:var(--s-done)}
 
 /* ---------- popover, toast, fab ---------- */
@@ -393,6 +398,7 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
     <div class="chips" id="chips" aria-label="Сферы"></div>
   </div>
 
+  <div id="banner"></div>
   <main id="view"></main>
 </div>
 
@@ -428,11 +434,13 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
     <header class="dlg-h"><h2>Данные и синхронизация</h2><button type="button" class="icon-btn" data-close aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div class="dlg-b">
       <section class="set-sec">
-        <h3><svg class="i" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.6 4.2 4.2 0 0 0 7 18z"/></svg>Синхронизация через GitHub Gist</h3>
-        <p>Без неё данные живут только в этом браузере. С ней — одинаковые на телефоне и ноутбуке: трекер хранит всё в приватном gist на твоём GitHub. Нужен токен с правом <b>gist</b> (GitHub → Settings → Developer settings → Personal access tokens). Токен хранится только в этом браузере.</p>
-        <label class="fld"><span>Токен GitHub</span><input id="s-token" type="password" autocomplete="off" placeholder="ghp_… или github_pat_…"></label>
-        <label class="fld"><span>ID gist (пусто — создастся сам)</span><input id="s-gist" type="text" autocomplete="off" placeholder="на втором устройстве вставь ID с первого"></label>
-        <div class="btns"><button type="button" class="btn primary" id="s-connect">Подключить</button><button type="button" class="btn" id="s-pull">Загрузить из облака</button><button type="button" class="btn ghost danger" id="s-off">Отключить</button></div>
+        <h3><svg class="i" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.6 4.2 4.2 0 0 0 7 18z"/></svg>Синхронизация между устройствами</h3>
+        <p>Данные хранятся в приватном gist на твоём GitHub и сами подтягиваются на телефоне, ноутбуке и любом другом устройстве — после каждого изменения и каждые 20 секунд. На каждом устройстве один раз вставь один и тот же токен.</p>
+        <ol class="steps"><li>Нажми «Создать токен» — откроется GitHub с уже выбранным правом <b>gist</b>.</li><li>В Expiration выбери <b>No expiration</b>, внизу нажми <b>Generate token</b>.</li><li>Скопируй токен (начинается с <span class="mono">ghp_</span>), вставь сюда и нажми «Подключить». Сохрани его в заметках — пригодится для других устройств.</li></ol>
+        <div class="btns"><a class="btn" href="https://github.com/settings/tokens/new?scopes=gist&amp;description=ORBIT%20sync" target="_blank" rel="noopener">Создать токен</a></div>
+        <label class="fld"><span>Токен GitHub</span><input id="s-token" type="password" autocomplete="off" placeholder="ghp_…"></label>
+        <div class="btns"><button type="button" class="btn primary" id="s-connect">Подключить</button><button type="button" class="btn" id="s-pull">Взять данные из облака</button><button type="button" class="btn ghost danger" id="s-off">Отключить</button></div>
+        <p style="font-size:12px">Токен даёт доступ только к твоим gist и хранится лишь в этом браузере.</p>
         <div class="sync-state" id="s-state">не подключено</div>
       </section>
       <section class="set-sec">
@@ -453,7 +461,7 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 <dialog class="dlg" id="dlg-ok" style="width:min(420px,calc(100vw - 20px))">
   <form method="dialog">
     <div class="dlg-b" style="padding-top:20px"><p id="ok-t" style="margin:0;font-size:15px"></p></div>
-    <footer class="dlg-f"><span class="sp"></span><button value="no" class="btn ghost">Отмена</button><button value="yes" class="btn primary" id="ok-yes">Да</button></footer>
+    <footer class="dlg-f"><span class="sp"></span><button value="no" class="btn ghost" id="ok-no">Отмена</button><button value="yes" class="btn primary" id="ok-yes">Да</button></footer>
   </form>
 </dialog>
 
@@ -534,9 +542,9 @@ const store={
 /* ================= seed ================= */
 function seed(){
   const D=(m,d)=>`2026-${pad(m)}-${pad(d)}`;
-  const now=new Date().toISOString();
-  const S=(...t)=>t.map(x=>({id:uid(),t:x,d:false}));
-  const T=o=>Object.assign({id:uid(),kind:'task',status:'todo',prio:2,start:'',due:'',time:'',timeEnd:'',note:'',waitFor:'',subs:[],daily:false,log:[],pin:false,created:now,updated:now},o);
+  const now='2026-12-03T00:00:00.000Z';let n=0;
+  const S=(...t)=>t.map(x=>({id:'ss'+(++n),t:x,d:false}));
+  const T=o=>Object.assign({id:'s'+(++n),kind:'task',status:'todo',prio:2,start:'',due:'',time:'',timeEnd:'',note:'',waitFor:'',subs:[],daily:false,log:[],pin:false,created:now,updated:now},o);
   const E=o=>T(Object.assign({kind:'event'},o));
   return [
     // ---------- РАБОТА ----------
@@ -625,7 +633,8 @@ function seed(){
 
 /* ================= state ================= */
 let state=store.get(LS_DATA);
-if(!state||!Array.isArray(state.items)){state={v:2,updated:new Date().toISOString(),items:seed()};store.set(LS_DATA,state)}
+if(!state||!Array.isArray(state.items)){state={v:2,updated:'2026-12-03T00:00:00.000Z',items:seed(),deleted:{},pristine:true};store.set(LS_DATA,state)}
+state.deleted=state.deleted||{};
 if((state.v||1)<2){ // перенос: Wow Cup и Lamoda — на субботу 5 декабря
   state.items.forEach(i=>{if((/^Wow Cup/.test(i.title)||/Lamoda на Тайнинской/.test(i.title))&&i.due==='2026-12-03'){i.due='2026-12-05';i.updated=new Date().toISOString()}});
   state.v=2;state.updated=new Date().toISOString();store.set(LS_DATA,state);
@@ -636,7 +645,7 @@ let q='';
 const byId=id=>state.items.find(i=>i.id===id);
 const savePrefs=()=>store.set(LS_PREF,prefs);
 function commit(opts={}){
-  state.updated=new Date().toISOString();
+  state.updated=new Date().toISOString();delete state.pristine;
   if(!store.set(LS_DATA,state)&&!opts.quiet)toast('Не удалось сохранить в этом браузере — скачай копию в настройках');
   scheduleSync();
   render();
@@ -906,6 +915,7 @@ function renderTimeline(el){
 /* ================= render ================= */
 function render(){
   renderTheme();renderTabs();renderChips();renderClock();
+  $('#banner').innerHTML=sync.token?'':`<div class="banner">${ic('waiting')}<span>Сейчас данные хранятся только на этом устройстве. Подключи синхронизацию — и они будут одинаковыми везде.</span><button class="btn primary" data-opensync>Включить</button></div>`;
   const el=$('#view');
   if(prefs.view==='board')renderBoard(el);
   else if(prefs.view==='focus')renderFocus(el);
@@ -973,14 +983,14 @@ fE.addEventListener('submit',e=>{
     time:$('#ed-time').value,timeEnd:$('#ed-tend').value,note:$('#ed-note').value.trim(),
     subs:draft.subs.filter(s=>s.t.trim()),daily:kind==='task'&&$('#ed-daily').checked,pin:$('#ed-pin').checked});
   const isNew=draft._new;delete draft._new;touch(draft);
-  if(isNew)state.items.push(draft);else{const k=state.items.findIndex(i=>i.id===draft.id);state.items[k]=draft}
+  const k=state.items.findIndex(i=>i.id===draft.id);if(k<0)state.items.push(draft);else state.items[k]=draft;delete state.deleted[draft.id];
   dlgE.close();commit();toast(isNew?'Добавлено':'Сохранено');
 });
 $('#ed-del').onclick=async()=>{
   if(!(await ask(`Удалить «${draft.title}»?`)))return;
   const k=state.items.findIndex(i=>i.id===draft.id);if(k<0)return dlgE.close();
-  const [rem]=state.items.splice(k,1);dlgE.close();commit();
-  toast('Удалено',()=>{state.items.splice(k,0,rem);commit()});
+  const [rem]=state.items.splice(k,1);state.deleted[rem.id]=new Date().toISOString();dlgE.close();commit();
+  toast('Удалено',()=>{delete state.deleted[rem.id];touch(rem);state.items.splice(Math.min(k,state.items.length),0,rem);commit()});
 };
 
 /* ================= dialogs common ================= */
@@ -988,9 +998,10 @@ $$('dialog').forEach(d=>{
   d.addEventListener('click',e=>{if(e.target===d)d.close()});
   $$('[data-close]',d).forEach(b=>b.onclick=()=>d.close());
 });
-function ask(text){
+function ask(text,lbl={}){
   return new Promise(res=>{
     const d=$('#dlg-ok');$('#ok-t').textContent=text;d.returnValue='';
+    $('#ok-yes').textContent=lbl.yes||'Да';$('#ok-no').textContent=lbl.no||'Отмена';
     d.addEventListener('close',()=>res(d.returnValue==='yes'),{once:true});
     d.showModal();$('#ok-yes').focus();
   });
@@ -1033,6 +1044,7 @@ document.addEventListener('click',e=>{
   if(ch){prefs.area=ch.dataset.area;savePrefs();render();return}
   const tb=e.target.closest('[data-view]');
   if(tb){prefs.view=tb.dataset.view;savePrefs();render();return}
+  if(e.target.closest('[data-opensync]')){openSettings();return}
   const op=e.target.closest('[data-open]');
   if(op&&!e.target.closest('dialog')){const it=byId(op.dataset.open);if(it)openEditor(it)}
 });
@@ -1057,65 +1069,101 @@ $('#view').dataset.day=today();
 
 /* ================= sync (GitHub Gist) ================= */
 const GH='https://api.github.com',FILE='orbit-data.json';
-let syncTimer=null;
+let syncTimer=null,busy=false,again=false,lastSync=0;
 function setSync(st,msg){
-  const dot=$('#sync-dot');dot.className='dot '+(st||'');
+  $('#sync-dot').className='dot '+(st||'');
   const el=$('#s-state');
-  const txt={ok:'синхронизировано',pending:'сохраняю…',err:'ошибка: '+(msg||''),off:'не подключено'}[st]||msg||'';
-  el.textContent=(sync.gist&&st!=='off'?`gist ${sync.gist.slice(0,8)}… · `:'')+txt;el.className='sync-state '+(st||'');
+  const tm=lastSync?new Date(lastSync):null;
+  const txt={ok:'синхронизировано'+(tm?` в ${pad(tm.getHours())}:${pad(tm.getMinutes())}:${pad(tm.getSeconds())}`:''),pending:'синхронизирую…',err:'ошибка: '+(msg||''),off:'не подключено — данные только на этом устройстве'}[st]||msg||'';
+  el.textContent=txt;el.className='sync-state '+(st||'');
 }
 async function gh(path,opts={}){
-  const r=await fetch(GH+path,{...opts,headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+sync.token,...(opts.body?{'Content-Type':'application/json'}:{})}});
-  if(!r.ok){let m=r.status+'';try{m+=' '+(await r.json()).message}catch(_){}throw new Error(m)}
+  const r=await fetch(GH+path,{cache:'no-store',...opts,headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+sync.token,...(opts.body?{'Content-Type':'application/json'}:{})}});
+  if(!r.ok){let m=String(r.status);try{m+=' '+(await r.json()).message}catch(_){}
+    if(r.status===401)m='токен не подходит (401) — проверь, что он скопирован целиком и не отозван';
+    if(r.status===404&&path.startsWith('/gists/')){sync.gist='';store.set(LS_SYNC,sync)}
+    throw new Error(m)}
   return r.json();
 }
-async function pushRemote(){
-  const files={[FILE]:{content:JSON.stringify(state)}};
-  if(!sync.gist){const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'ORBIT — данные трекера задач',public:false,files})});sync.gist=g.id;store.set(LS_SYNC,sync);$('#s-gist').value=g.id}
-  else await gh('/gists/'+sync.gist,{method:'PATCH',body:JSON.stringify({files})});
-  setSync('ok');
+async function findGist(){
+  for(let page=1;page<=5;page++){
+    const list=await gh(`/gists?per_page=100&page=${page}`);
+    const g=list.find(x=>x.files&&x.files[FILE]);if(g)return g.id;
+    if(list.length<100)break;
+  }
+  return '';
 }
 async function pullRemote(){
   const g=await gh('/gists/'+sync.gist);const f=g.files&&g.files[FILE];
   if(!f)throw new Error('в gist нет файла '+FILE);
-  const c=f.truncated?await (await fetch(f.raw_url)).text():f.content;
-  const data=JSON.parse(c);if(!data||!Array.isArray(data.items))throw new Error('неверный формат данных');
-  return data;
+  const c=f.truncated?await (await fetch(f.raw_url,{cache:'no-store'})).text():f.content;
+  const data=JSON.parse(c);if(!data||!Array.isArray(data.items))throw new Error('неверный формат данных в облаке');
+  data.deleted=data.deleted||{};return data;
+}
+async function writeRemote(){
+  const out={...state};delete out.pristine;
+  const files={[FILE]:{content:JSON.stringify(out)}};
+  if(!sync.gist){const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'ORBIT — данные трекера задач',public:false,files})});sync.gist=g.id;store.set(LS_SYNC,sync)}
+  else await gh('/gists/'+sync.gist,{method:'PATCH',body:JSON.stringify({files})});
+}
+const sig=x=>JSON.stringify([x.items.map(i=>i.id+'@'+(i.updated||'')).sort(),Object.keys(x.deleted||{}).sort()]);
+function merge(a,b){
+  const del={...(a.deleted||{})};
+  for(const[k,v]of Object.entries(b.deleted||{}))if(!del[k]||v>del[k])del[k]=v;
+  const map=new Map();
+  for(const it of[...a.items,...b.items]){const c=map.get(it.id);if(!c||(it.updated||'')>(c.updated||''))map.set(it.id,it)}
+  const order=[...new Set([...a.items.map(i=>i.id),...b.items.map(i=>i.id)])];
+  const items=order.map(id=>map.get(id)).filter(it=>!(del[it.id]&&del[it.id]>=(it.updated||'')));
+  const cut=new Date(Date.now()-90*864e5).toISOString();
+  for(const k of Object.keys(del))if(del[k]<cut)delete del[k];
+  return {v:Math.max(a.v||2,b.v||2),updated:a.updated>b.updated?a.updated:b.updated,items,deleted:del};
+}
+async function syncCycle(){
+  if(!sync.token)return;
+  if(busy){again=true;return}
+  busy=true;clearTimeout(syncTimer);syncTimer=null;setSync('pending');
+  try{
+    if(!sync.gist){sync.gist=await findGist();store.set(LS_SYNC,sync)}
+    if(!sync.gist){delete state.pristine;await writeRemote();store.set(LS_DATA,state)}
+    else{
+      const remote=await pullRemote();
+      const merged=state.pristine?remote:merge(state,remote);
+      if(sig(merged)!==sig(state)||state.pristine){state=merged;delete state.pristine;store.set(LS_DATA,state);render()}
+      if(sig(merged)!==sig(remote))await writeRemote();
+    }
+    lastSync=Date.now();setSync('ok');
+  }catch(e){setSync('err',e.message)}
+  busy=false;
+  if(again){again=false;syncCycle()}
 }
 function scheduleSync(){
   if(!sync.token)return;
   clearTimeout(syncTimer);setSync('pending');
-  syncTimer=setTimeout(()=>{syncTimer=null;pushRemote().catch(e=>setSync('err',e.message))},1200);
+  syncTimer=setTimeout(syncCycle,1200);
 }
-async function syncNow(){
-  if(!sync.token||!sync.gist||syncTimer)return;
-  try{
-    const remote=await pullRemote();
-    if(remote.updated>state.updated){state=remote;store.set(LS_DATA,state);render();setSync('ok');toast('Подтянул свежие данные из облака')}
-    else if(remote.updated<state.updated)await pushRemote();
-    else setSync('ok');
-  }catch(e){setSync('err',e.message)}
-}
-$('#btn-sync').onclick=()=>{$('#s-token').value=sync.token;$('#s-gist').value=sync.gist;$('#dlg-set').showModal()};
+const syncNow=()=>{if(sync.token&&!syncTimer)syncCycle()};
+function openSettings(){$('#s-token').value=sync.token;setSync(sync.token?($('#sync-dot').classList.contains('err')?'err':'ok'):'off');$('#dlg-set').showModal()}
+$('#btn-sync').onclick=openSettings;
 $('#s-connect').onclick=async e=>{
-  const b=e.currentTarget;sync.token=$('#s-token').value.trim();sync.gist=$('#s-gist').value.trim();
-  if(!sync.token){setSync('err','вставь токен');$('#s-token').focus();return}
-  store.set(LS_SYNC,sync);b.disabled=true;setSync('pending');
+  const b=e.currentTarget,tok=$('#s-token').value.trim();
+  if(!tok){setSync('err','вставь токен');$('#s-token').focus();return}
+  b.disabled=true;sync={token:tok,gist:''};store.set(LS_SYNC,sync);setSync('pending');
   try{
-    if(sync.gist){const remote=await pullRemote();
-      if(remote.updated>state.updated){if(await ask('В облаке данные новее, чем здесь. Загрузить их? (Здесь будут заменены)')){state=remote;store.set(LS_DATA,state);render()}}
-      else await pushRemote();
-      setSync('ok');
-    }else await pushRemote();
-    toast('Синхронизация подключена');
+    const id=await findGist();sync.gist=id;store.set(LS_SYNC,sync);
+    if(id&&!state.pristine){
+      const merge2=await ask('В облаке уже есть данные трекера с другого устройства. Объединить их с тем, что на этом устройстве, или взять только облачные?',{yes:'Взять облачные',no:'Объединить'});
+      if(merge2)state.pristine=true;
+    }
+    await syncCycle();
+    if(!$('#sync-dot').classList.contains('err')){toast(id?'Подключено: данные подтянуты из облака':'Подключено: облако создано');render()}
   }catch(err){setSync('err',err.message)}
   b.disabled=false;
 };
 $('#s-pull').onclick=async()=>{
-  if(!sync.token||!sync.gist){setSync('err','сначала токен и ID gist');return}
-  try{const r=await pullRemote();if(await ask('Заменить данные здесь данными из облака?')){state=r;store.set(LS_DATA,state);render();setSync('ok');toast('Загружено из облака')}}catch(e){setSync('err',e.message)}
+  if(!sync.token){setSync('err','сначала подключи токен');return}
+  if(await ask('Заменить всё на этом устройстве данными из облака?')){state.pristine=true;await syncCycle();toast('Данные взяты из облака')}
 };
-$('#s-off').onclick=()=>{sync={token:'',gist:sync.gist};store.set(LS_SYNC,sync);$('#s-token').value='';setSync('off');toast('Синхронизация отключена. ID gist сохранён в поле')};
+$('#s-off').onclick=()=>{sync={token:'',gist:''};store.set(LS_SYNC,sync);$('#s-token').value='';setSync('off');render();toast('Синхронизация на этом устройстве отключена')};
 $('#s-export').onclick=()=>{
   const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`orbit-backup-${today()}.json`;document.body.appendChild(a);a.click();
@@ -1124,15 +1172,24 @@ $('#s-export').onclick=()=>{
 $('#s-import').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.items))throw 0;
-    if(await ask(`Загрузить ${d.items.length} задач из файла? Текущие будут заменены.`)){state=d;commit();toast('Данные загружены')}}
+    if(await ask(`Загрузить ${d.items.length} задач из файла? Текущие будут заменены.`)){replaceAll(d.items);toast('Данные загружены')}}
   catch(_){toast('Это не похоже на резервную копию ORBIT')}
   e.target.value='';
 };
-$('#s-reset').onclick=async()=>{if(await ask('Сбросить всё к исходному списку задач?')){state={v:1,updated:new Date().toISOString(),items:seed()};commit();$('#dlg-set').close();toast('Исходные данные восстановлены')}};
+function replaceAll(items){
+  const now=new Date().toISOString(),del={...state.deleted};
+  const keep=new Set(items.map(i=>i.id));
+  state.items.forEach(i=>{if(!keep.has(i.id))del[i.id]=now});
+  items.forEach(i=>{i.updated=now;i.subs=i.subs||[];i.log=i.log||[];delete del[i.id]});
+  state={v:2,updated:now,items,deleted:del};commit();
+}
+$('#s-reset').onclick=async()=>{if(await ask('Сбросить всё к исходному списку задач? На всех устройствах тоже.')){replaceAll(seed());$('#dlg-set').close();toast('Исходные данные восстановлены')}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderClock();syncNow()}});
+addEventListener('focus',syncNow);
+setInterval(()=>{if(!document.hidden)syncNow()},20000);
 
 /* ================= start ================= */
-setSync(sync.token?'':'off');
+setSync(sync.token?'pending':'off');
 render();
 syncNow();
 })();
