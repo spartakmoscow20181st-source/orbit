@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1019">
+<title>ORBIT — личный штаб</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1019'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='5' fill='none' stroke='%23ffd166' stroke-width='2' transform='rotate(-25 16 16)'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e8eef8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1019; --bg-2:#0e1520; --panel:#121a28; --panel-2:#172235; --panel-3:#1d2a40;
+  --line:rgba(150,175,215,.13); --line-2:rgba(150,175,215,.24); --grid:rgba(150,175,215,.045);
+  --text:#e8eef8; --muted:#97a5bc; --dim:#67768f;
+  --signal:#ffd166; --signal-ink:#1d1606;
+  --a-work:#5bb8f5; --a-study:#ab9dff; --a-personal:#4fd6c4; --a-gifts:#ff88ba;
+  --s-todo:#97a5bc; --s-doing:#ffd166; --s-waiting:#ffa35c; --s-done:#6fe3a1; --danger:#ff6878;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --r:16px;
+  --f-d:'Unbounded','Manrope',system-ui,sans-serif;
+  --f:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+[data-theme=light]{
+  --bg:#edf1f7; --bg-2:#f4f6fa; --panel:#ffffff; --panel-2:#f6f8fc; --panel-3:#eaeef6;
+  --line:rgba(20,35,70,.11); --line-2:rgba(20,35,70,.22); --grid:rgba(20,35,70,.05);
+  --text:#111827; --muted:#4f5b70; --dim:#8590a3;
+  --signal:#f2b705; --signal-ink:#1d1606;
+  --a-work:#1d76b8; --a-study:#5b48d6; --a-personal:#0d8679; --a-gifts:#c93576;
+  --s-todo:#4f5b70; --s-doing:#9a6a00; --s-waiting:#c25a12; --s-done:#17884b; --danger:#cc2a3c;
+  --shadow:0 10px 30px rgba(20,35,70,.12);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:var(--f);color:var(--text);background:var(--bg);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+   radial-gradient(1100px 560px at 8% -12%, color-mix(in srgb,var(--a-work) 13%,transparent), transparent 62%),
+   radial-gradient(800px 480px at 105% 4%, color-mix(in srgb,var(--signal) 8%,transparent), transparent 60%),
+   linear-gradient(var(--grid) 1px,transparent 1px) 0 0/44px 44px,
+   linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/44px 44px,
+   var(--bg)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--signal);outline-offset:2px;border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:var(--mono);font-feature-settings:"zero" 0}
+
+.app{max-width:1480px;margin:0 auto;padding:18px 24px 96px}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand svg{width:40px;height:40px}
+.brand b{font-family:var(--f-d);font-weight:700;font-size:20px;letter-spacing:.06em}
+.brand small{display:block;color:var(--muted);font-size:12px;margin-top:-2px}
+.readout{display:flex;align-items:center;gap:12px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--panel) 70%,transparent);backdrop-filter:blur(8px);min-height:44px;max-width:560px}
+.readout .clock{font-family:var(--mono);font-size:14px;color:var(--text);white-space:nowrap}
+.readout .sep{width:1px;align-self:stretch;background:var(--line)}
+.readout .now{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.readout .now b{color:var(--text);font-weight:600}
+.pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--s-doing);margin-right:6px;box-shadow:0 0 0 0 color-mix(in srgb,var(--s-doing) 60%,transparent);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.actions{display:flex;align-items:center;gap:8px}
+.search{position:relative;display:flex;align-items:center}
+.search svg{position:absolute;left:12px;color:var(--muted);pointer-events:none}
+.search input{height:44px;width:220px;padding:0 12px 0 38px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 80%,transparent);outline:none;transition:border-color .2s,width .25s}
+.search input:focus{border-color:var(--line-2);width:260px}
+.search input::placeholder{color:var(--dim)}
+.icon-btn{width:44px;height:44px;display:inline-grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 80%,transparent);color:var(--muted);transition:color .15s,border-color .15s,background .15s;position:relative}
+.icon-btn:hover{color:var(--text);border-color:var(--line-2)}
+.icon-btn .dot{position:absolute;top:9px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.icon-btn .dot.ok{background:var(--s-done)}.icon-btn .dot.pending{background:var(--s-doing)}.icon-btn .dot.err{background:var(--danger)}
+.btn{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel-2);display:inline-flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap;transition:filter .15s,border-color .15s,background .15s}
+.btn:hover{border-color:var(--line-2)}
+.btn.primary{background:var(--signal);color:var(--signal-ink);border-color:transparent}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--danger)}
+.btn:disabled{opacity:.5;cursor:default}
+
+/* ---------- toolbar ---------- */
+.toolbar{display:flex;align-items:center;gap:14px;margin:18px 0 16px;flex-wrap:wrap}
+.tabs{display:flex;padding:4px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 80%,transparent);gap:2px}
+.tab{height:40px;padding:0 16px;border:0;border-radius:10px;background:transparent;color:var(--muted);display:flex;align-items:center;gap:8px;font-weight:600;transition:background .2s,color .2s}
+.tab:hover{color:var(--text)}
+.tab[aria-selected=true]{background:var(--panel-3);color:var(--text);box-shadow:inset 0 0 0 1px var(--line-2)}
+.tab[aria-selected=true] svg{color:var(--signal)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-weight:600;font-size:14px;transition:all .15s}
+.chip:hover{color:var(--text);border-color:var(--line-2)}
+.chip[aria-pressed=true]{color:var(--text);background:var(--panel-2);border-color:var(--line-2)}
+.chip .n{font-family:var(--mono);font-size:12px;color:var(--dim)}
+.dotc{width:9px;height:9px;border-radius:50%;background:var(--ac,var(--muted));flex:none}
+.spacer{flex:1}
+
+/* ---------- panels ---------- */
+.panel{background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.panel h2{font-family:var(--f-d);font-weight:600;font-size:15px;margin:0;letter-spacing:.01em;display:flex;align-items:center;gap:10px}
+.panel h2 .n{font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:500;padding:2px 8px;border:1px solid var(--line);border-radius:999px}
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ph .hint{margin-left:auto;font-size:12px;color:var(--muted)}
+.empty{color:var(--muted);font-size:14px;padding:14px 4px}
+
+/* ---------- focus ---------- */
+.focus{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.hero{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;padding:22px 24px}
+.hero h1{font-family:var(--f-d);font-weight:600;font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:0 0 10px;letter-spacing:-.01em}
+.hero h1 span{color:var(--muted);font-weight:500}
+.hero p{margin:0;color:var(--muted);max-width:62ch}
+.hero p b{color:var(--text)}
+.hero p .warn{color:var(--danger);font-weight:700}
+.prog{margin-top:14px;display:flex;gap:3px;max-width:520px}
+.prog i{flex:1;height:6px;border-radius:3px;background:var(--panel-3)}
+.prog i.on{background:var(--s-done)}
+.beacons{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.beacon{min-width:150px;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel-2);text-align:left;cursor:pointer;transition:border-color .15s}
+.beacon:hover{border-color:var(--line-2)}
+.beacon .big{font-family:var(--mono);font-size:34px;line-height:1;font-weight:600;color:var(--signal)}
+.beacon .big small{font-size:13px;color:var(--muted);font-weight:500;margin-left:6px}
+.beacon .lbl{font-size:13px;color:var(--muted);margin-top:6px;max-width:22ch}
+
+.row{display:flex;align-items:center;gap:10px;padding:8px 8px;border-radius:12px;min-height:48px;cursor:pointer;transition:background .15s}
+.row:hover{background:var(--panel-2)}
+.row + .row{border-top:1px solid var(--line)}
+.row:hover + .row,.row:hover{border-top-color:transparent}
+.row .main{flex:1;min-width:0}
+.row .t{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.row .sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:2px}
+.row.done .t{text-decoration:line-through;color:var(--muted);font-weight:500}
+.time{font-family:var(--mono);font-size:13px;color:var(--text);min-width:44px}
+.time.none{color:var(--dim)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.tag .dotc{width:7px;height:7px}
+.kind-ev{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.chk{width:28px;height:28px;flex:none;border-radius:50%;border:1.75px solid var(--line-2);background:transparent;display:grid;place-items:center;color:transparent;transition:all .15s;position:relative}
+.chk::after{content:"";position:absolute;inset:-8px}
+.chk:hover{border-color:var(--s-done);color:color-mix(in srgb,var(--s-done) 60%,transparent)}
+.chk.on{background:var(--s-done);border-color:var(--s-done);color:#08130c}
+.chk.ev{border-radius:8px}
+.chk svg{width:15px;height:15px;stroke-width:2.4}
+.due{font-family:var(--mono);font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.due.today{color:var(--s-doing);border-color:color-mix(in srgb,var(--s-doing) 45%,transparent)}
+.due.soon{color:var(--text)}
+.due.over{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 50%,transparent)}
+.due svg{width:13px;height:13px}
+.daygrp{margin-top:6px}
+.daygrp:first-child{margin-top:0}
+.dayh{display:flex;align-items:baseline;gap:10px;padding:10px 8px 4px;position:sticky;top:0}
+.dayh b{font-family:var(--f-d);font-weight:600;font-size:13px}
+.dayh span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.dayh.we b{color:var(--signal)}
+.subgrp{font-size:12.5px;color:var(--muted);padding:12px 8px 4px;display:flex;align-items:center;gap:8px}
+.subgrp.over{color:var(--danger)}
+.stack{display:grid;gap:16px}
+.habit{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line)}
+.habit + .habit{margin-top:8px}
+.habit .main{flex:1;min-width:0;cursor:pointer}
+.habit .t{font-weight:600;font-size:14px}
+.habit .dots{display:flex;gap:4px;margin-top:6px}
+.habit .dots i{width:14px;height:14px;border-radius:4px;background:var(--panel-3)}
+.habit .dots i.on{background:var(--s-done)}
+.habit .dots i.today{outline:1.5px solid var(--line-2);outline-offset:1px}
+.streak{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.wait-who{display:inline-flex;align-items:center;gap:5px;color:var(--s-waiting)}
+.wait-who svg{width:13px;height:13px}
+
+/* ---------- kanban ---------- */
+.board{display:grid;grid-template-columns:repeat(4,minmax(250px,1fr));gap:14px;align-items:start}
+.col{background:color-mix(in srgb,var(--panel) 75%,transparent);border:1px solid var(--line);border-radius:var(--r);padding:12px;min-height:200px;transition:border-color .15s,background .15s}
+.col.drop{border-color:var(--signal);background:color-mix(in srgb,var(--signal) 6%,var(--panel))}
+.colh{display:flex;align-items:center;gap:8px;padding:4px 4px 12px}
+.colh b{font-family:var(--f-d);font-weight:600;font-size:14px}
+.colh .n{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.colh .add{width:36px;height:36px;border-radius:10px;border:1px dashed var(--line-2);background:transparent;color:var(--muted);display:grid;place-items:center}
+.colh .add:hover{color:var(--text)}
+.cards{display:grid;gap:10px}
+.card{background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:12px 12px 12px;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s;position:relative}
+.card:hover{border-color:var(--line-2);transform:translateY(-1px);box-shadow:var(--shadow)}
+.card.dragging{opacity:.45}
+.card-top{display:flex;align-items:center;gap:8px;min-height:24px}
+.card-top .flags{display:flex;gap:4px;margin-left:auto;align-items:center}
+.flag{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--danger)}
+.flag svg{width:14px;height:14px}
+.flag.daily{color:var(--muted);font-weight:600}
+.st-btn{height:32px;min-width:32px;padding:0 8px;border-radius:9px;border:1px solid var(--line);background:transparent;display:inline-flex;align-items:center;gap:4px;color:var(--muted)}
+.st-btn:hover{border-color:var(--line-2);color:var(--text)}
+.card h3{margin:8px 0 0;font-size:15px;font-weight:650;line-height:1.35;display:flex;gap:10px;align-items:flex-start}
+.card h3 .chk{margin-top:-2px}
+.card.is-done h3 span{text-decoration:line-through;color:var(--muted);font-weight:500}
+.card .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.card .note{margin:8px 0 0 38px;font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .meta{margin-left:38px}
+.card .wline{margin:6px 0 0 38px;font-size:13px}
+.subp{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px}
+.subp .sbar{width:46px;height:4px;border-radius:2px;background:var(--panel-3);overflow:hidden}
+.subp .sbar i{display:block;height:100%;background:var(--s-done)}
+.today-btn{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:12.5px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:5px}
+.today-btn.on{color:#08130c;background:var(--s-done);border-color:var(--s-done)}
+.st-ic-todo{color:var(--s-todo)}.st-ic-doing{color:var(--s-doing)}.st-ic-waiting{color:var(--s-waiting)}.st-ic-done{color:var(--s-done)}
+.board-note{font-size:13px;color:var(--muted);margin:12px 4px 0}
+
+/* ---------- timeline ---------- */
+.tl-wrap{padding:0;overflow:hidden}
+.tl-bar{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg-d{width:10px;height:10px;transform:rotate(45deg);background:var(--muted);border-radius:2px}
+.lg-e{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.lg-p{width:22px;height:9px;border-radius:5px;border:1.5px solid var(--muted);background:color-mix(in srgb,var(--muted) 25%,transparent)}
+.sw-inline{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;min-height:44px}
+.sw-inline input{width:18px;height:18px;accent-color:var(--signal)}
+.tl{overflow:auto;max-height:calc(100vh - 250px);min-height:300px;position:relative;overscroll-behavior:contain}
+.tl-in{position:relative}
+.tl-head{position:sticky;top:0;z-index:5;background:var(--bg-2);border-bottom:1px solid var(--line)}
+.tl-months,.tl-days{display:flex}
+.tl-corner{position:sticky;left:0;z-index:6;background:var(--bg-2);border-right:1px solid var(--line);flex:none}
+.tl-month{font-family:var(--f-d);font-size:12px;font-weight:600;padding:8px 8px 2px;border-left:1px solid var(--line);white-space:nowrap;overflow:hidden;flex:none}
+.tl-day{flex:none;text-align:center;padding:2px 0 6px;font-family:var(--mono);font-size:11.5px;color:var(--muted);line-height:1.25}
+.tl-day b{display:block;font-size:13px;color:var(--text);font-weight:500}
+.tl-day.we b,.tl-day.we{color:var(--dim)}
+.tl-day.we b{color:var(--muted)}
+.tl-day.today{color:var(--signal-ink)}
+.tl-day.today b{color:var(--signal-ink);background:var(--signal);border-radius:7px;margin:0 4px;font-weight:700}
+.tl-bg{position:absolute;top:0;bottom:0;pointer-events:none}
+.tl-bg.we{background:color-mix(in srgb,var(--text) 3.5%,transparent)}
+.tl-bg.now{width:2px;background:var(--signal);opacity:.85;z-index:2}
+.tl-row{display:flex;height:38px;position:relative}
+.tl-row:hover .tl-lab{color:var(--text)}
+.tl-lab{position:sticky;left:0;z-index:3;flex:none;background:var(--bg-2);border-right:1px solid var(--line);padding:0 12px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);overflow:hidden;white-space:nowrap;cursor:pointer;border-bottom:1px solid var(--line)}
+.tl-lab span{overflow:hidden;text-overflow:ellipsis}
+.tl-lab{padding:0}
+.tl-lab .tt{flex:1;min-width:0;padding:0 12px;display:flex;align-items:center;gap:8px;height:100%}
+.tl-end{flex:none;height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 10px;border-left:1px solid var(--line);font-family:var(--mono);font-size:12px;line-height:1.2;color:var(--text)}
+.tl-end small{font-size:11px;color:var(--muted)}
+.tl-end.today{color:var(--s-doing)}.tl-end.over{color:var(--danger)}.tl-end.done{color:var(--dim);text-decoration:line-through}
+.tl-corner.cols{display:flex;align-items:flex-end;font-size:11.5px;color:var(--muted);font-weight:600}
+.tl-corner.cols span{padding:0 12px 7px}
+.tl-corner.cols span:last-child{border-left:1px solid var(--line);padding-left:10px;height:100%;display:flex;align-items:flex-end}
+.bar.span::after{content:"";position:absolute;right:-2px;top:-6px;bottom:-6px;width:3px;border-radius:2px;background:var(--ac)}
+.bar.over.span::after{background:var(--danger)}
+.bar .bl em{font-style:normal;font-family:var(--mono);font-weight:500;color:var(--muted);margin-left:8px;font-size:11.5px}
+.tl-date{font-family:var(--f-d);font-weight:600;font-size:14px}
+.tl-lab .tt.m{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;line-height:1.2;overflow:hidden}
+.tl-lab .tt.m>span:first-child{max-width:100%;font-size:12.5px}
+.tl-end.m{border:0;padding:0;height:auto;flex-direction:row;justify-content:flex-start;overflow:hidden;gap:5px;font-size:11px;max-width:100%;white-space:nowrap}
+.tl-end.m small{font-size:10.5px}
+.tl-row{height:var(--rh,38px)}
+@media (max-width:760px){.tl-row:not(.grp){--rh:42px}.tl-row .bar{top:11px}.tl-row .bar.mile,.tl-row .bar.ev1{top:14px}
+ .tl-bar .legend,.tl-bar .spacer{display:none}.tl-bar{gap:4px 12px;padding:10px 12px}.tl-corner.cols span:last-child{border-left:0;padding-left:12px}}
+.tl-row.grp .tl-lab{font-family:var(--f-d);font-weight:600;color:var(--text);font-size:12.5px;cursor:default}
+.tl-row.grp{height:40px}
+.tl-row.grp .tl-track{border-bottom:1px solid var(--line)}
+.tl-track{position:relative;flex:none;border-bottom:1px dashed color-mix(in srgb,var(--line) 70%,transparent)}
+.bar{position:absolute;top:9px;height:20px;border-radius:7px;border:1.5px solid var(--ac);background:color-mix(in srgb,var(--ac) 26%,transparent);cursor:pointer;z-index:3;display:flex;align-items:center;padding:0 8px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--text);transition:filter .15s}
+.bar:hover{filter:brightness(1.15)}
+.bar.inside{overflow:hidden;text-overflow:ellipsis}
+.bar .bl{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);font-weight:600;color:var(--text);pointer-events:none}
+.bar.inside .bl{position:static;transform:none;overflow:hidden;text-overflow:ellipsis}
+.bar .bl small{font-family:var(--mono);color:var(--muted);font-weight:500;margin-right:6px}
+.bar.mile{width:14px!important;height:14px;top:12px;background:transparent;padding:0;border:0}
+.bar.mile::before{content:"";position:absolute;inset:1px;transform:rotate(45deg);background:var(--ac);border-radius:3px}
+.bar.mile .bl{left:22px}
+.bar.ev1{width:14px!important;height:14px;top:12px;border-radius:50%;background:var(--ac);padding:0;border:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 22%,transparent)}
+.bar.ev1 .bl{left:22px}
+.bar.over{border-color:var(--danger);border-style:dashed}
+.bar.mile.over::before{background:var(--danger)}
+.bar.is-done{opacity:.42}
+.tl-empty{padding:30px;color:var(--muted)}
+
+/* ---------- dialogs ---------- */
+.dlg{border:1px solid var(--line-2);border-radius:20px;padding:0;background:var(--panel);color:var(--text);width:min(600px,calc(100vw - 20px));max-height:calc(100dvh - 24px);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.dlg::backdrop{background:rgba(5,8,14,.62);backdrop-filter:blur(4px)}
+.dlg[open]{animation:dlgIn .22s ease-out}
+@keyframes dlgIn{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.dlg form{display:flex;flex-direction:column;max-height:calc(100dvh - 26px)}
+.dlg-h{display:flex;align-items:center;gap:12px;padding:18px 20px 10px}
+.dlg-h h2{font-family:var(--f-d);font-weight:600;font-size:18px;margin:0;flex:1}
+.dlg-b{padding:6px 20px 16px;overflow:auto;display:grid;gap:14px}
+.dlg-f{display:flex;align-items:center;gap:8px;padding:14px 20px;border-top:1px solid var(--line)}
+.dlg-f .sp{flex:1}
+.fld{display:grid;gap:6px;margin:0}
+.fld>span,.seg legend{font-size:12.5px;color:var(--muted);font-weight:600;padding:0}
+.fld input,.fld textarea,.sub-add input{width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);outline:none;transition:border-color .15s}
+.fld textarea{resize:vertical;min-height:80px}
+.fld input:focus,.fld textarea:focus,.sub-add input:focus{border-color:var(--signal)}
+.fld input[aria-invalid=true]{border-color:var(--danger)}
+.err{font-style:normal;font-size:12.5px;color:var(--danger)}
+.fld-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.fld,.fld input{min-width:0}
+.seg{border:0;margin:0;padding:0;display:grid;gap:6px}
+.seg .opts{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg label>span{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 13px;border-radius:11px;border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--muted);transition:all .15s}
+.seg input:checked+span{color:var(--text);background:var(--panel-3);border-color:var(--line-2);box-shadow:inset 0 0 0 1px var(--line-2)}
+.seg input:focus-visible + span{outline:2px solid var(--signal);outline-offset:2px}
+#ed-subs{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#ed-subs li{display:flex;align-items:center;gap:10px;padding:4px 4px 4px 6px;border-radius:10px;background:var(--bg-2);border:1px solid var(--line)}
+#ed-subs li input[type=text]{flex:1;min-height:36px;border:0;background:transparent;padding:4px;outline:none;min-width:0}
+#ed-subs li.d input[type=text]{text-decoration:line-through;color:var(--muted)}
+#ed-subs .chk{width:24px;height:24px}
+.sub-add{display:flex;gap:8px;margin-top:6px}
+.toggles{display:flex;flex-wrap:wrap;gap:6px 18px}
+.sw{display:inline-flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;font-size:14px;color:var(--muted)}
+.sw input{width:20px;height:20px;accent-color:var(--signal)}
+.set-sec{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--panel-2);display:grid;gap:10px}
+.set-sec h3{margin:0;font-size:14px;font-family:var(--f-d);font-weight:600;display:flex;align-items:center;gap:8px}
+.set-sec p{margin:0;font-size:13px;color:var(--muted)}
+.set-sec .btns{display:flex;flex-wrap:wrap;gap:8px}
+.sync-state{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.sync-state.err{color:var(--danger)}.sync-state.ok{color:var(--s-done)}
+
+/* ---------- popover, toast, fab ---------- */
+.pop{position:fixed;z-index:50;min-width:200px;padding:6px;border-radius:14px;border:1px solid var(--line-2);background:var(--panel);box-shadow:var(--shadow);display:none}
+.pop.open{display:block;animation:dlgIn .15s ease-out}
+.pop button{width:100%;min-height:42px;border:0;background:transparent;border-radius:10px;display:flex;align-items:center;gap:10px;padding:0 10px;font-weight:600;text-align:left}
+.pop button:hover,.pop button[aria-checked=true]{background:var(--panel-3)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 16px;border-radius:14px;background:var(--text);color:var(--bg);font-weight:600;font-size:14px;transition:all .25s;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{border:0;background:transparent;color:inherit;font-weight:700;text-decoration:underline;min-height:36px}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:18px;border:0;background:var(--signal);color:var(--signal-ink);display:none;place-items:center;box-shadow:0 12px 30px rgba(0,0,0,.4);z-index:40}
+.fab svg{width:26px;height:26px;stroke-width:2.2}
+
+/* ---------- motion ---------- */
+.rise{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  .focus{grid-template-columns:1fr 1fr}
+  .focus .c3{grid-column:1/-1;grid-template-columns:1fr 1fr;display:grid}
+}
+@media (max-width:900px){
+  .board{grid-template-columns:repeat(4,minmax(82vw,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin:0 -16px;padding-left:16px;padding-right:16px;scroll-padding:16px}
+  .col{scroll-snap-align:start}
+  .readout{order:3;width:100%;max-width:none}
+}
+@media (max-width:760px){
+  .app{padding:12px 14px 110px}
+  .focus{grid-template-columns:1fr}
+  .focus .c3{grid-template-columns:1fr}
+  .hero{grid-template-columns:1fr;padding:18px}
+  .beacons{justify-content:flex-start}
+  .search input{width:44px;padding:0 0 0 42px;color:transparent;cursor:pointer}
+  .search input::placeholder{color:transparent}
+  .search input:focus{width:calc(100vw - 150px);color:var(--text);padding-right:12px;cursor:text}
+  .add-top{display:none}
+  .fab{display:grid}
+  .toolbar{gap:10px}
+  .tabs{width:100%}
+  .tab{flex:1;justify-content:center;padding:0 8px}
+  .chips{width:100%}
+  .brand small{display:none}
+  .tl{max-height:calc(100dvh - 300px)}
+  .panel{padding:14px}
+  .time.none{display:none}
+  .dlg-f{padding:12px 14px;gap:6px}.dlg-f .btn{padding:0 12px}.lbl-m{display:none}
+  .dlg-b{padding:6px 14px 14px}.dlg-h{padding:16px 14px 8px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top rise">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="var(--panel-2)" stroke="var(--line-2)"/><ellipse cx="20" cy="20" rx="14" ry="6.5" fill="none" stroke="var(--signal)" stroke-width="2" transform="rotate(-25 20 20)"/><circle cx="20" cy="20" r="5" fill="var(--text)"/><circle cx="32" cy="14.2" r="2.2" fill="var(--signal)"/></svg>
+      <div><b>ORBIT</b><small>личный штаб задач</small></div>
+    </div>
+    <div class="readout" aria-live="polite"><span class="clock" id="clock">--:--</span><span class="sep"></span><span class="now" id="nowline">…</span></div>
+    <div class="actions">
+      <label class="search"><span class="sr">Поиск</span><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Поиск  /" autocomplete="off"></label>
+      <button class="icon-btn" id="btn-sync" aria-label="Синхронизация и данные"><svg class="i" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.6 4.2 4.2 0 0 0 7 18z"/></svg><span class="dot" id="sync-dot"></span></button>
+      <button class="icon-btn" id="btn-theme" aria-label="Сменить тему"></button>
+      <button class="btn primary add-top" id="btn-add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Задача</button>
+    </div>
+  </header>
+
+  <div class="toolbar rise" style="animation-delay:.06s">
+    <div class="tabs" role="tablist" aria-label="Режим">
+      <button class="tab" role="tab" data-view="timeline"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h9M8 12h12M6 18h8"/></svg>Гант</button>
+      <button class="tab" role="tab" data-view="focus"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg>Фокус</button>
+      <button class="tab" role="tab" data-view="board"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="4" width="4.5" height="16" rx="1.5"/><rect x="9.75" y="4" width="4.5" height="10" rx="1.5"/><rect x="16" y="4" width="4.5" height="13" rx="1.5"/></svg>Канбан</button>
+    </div>
+    <div class="chips" id="chips" aria-label="Сферы"></div>
+  </div>
+
+  <main id="view"></main>
+</div>
+
+<button class="fab" id="fab" aria-label="Новая задача"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<div class="pop" id="pop" role="menu"></div>
+<div class="toast" id="toast" role="status"><span id="toast-t"></span><button id="toast-b" hidden>Вернуть</button></div>
+
+<!-- editor -->
+<dialog class="dlg" id="dlg-edit">
+  <form id="f-edit" novalidate>
+    <header class="dlg-h"><h2 id="ed-h">Новая задача</h2><button type="button" class="icon-btn" data-close aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div class="dlg-b">
+      <label class="fld"><span>Название</span><input id="ed-name" type="text" autocomplete="off" aria-describedby="ed-err"><em class="err" id="ed-err" hidden>Впиши название — без него задачу не найти</em></label>
+      <fieldset class="seg"><legend>Тип</legend><div class="opts" id="ed-kind"></div></fieldset>
+      <fieldset class="seg"><legend>Сфера</legend><div class="opts" id="ed-area"></div></fieldset>
+      <fieldset class="seg task-only"><legend>Статус</legend><div class="opts" id="ed-status"></div></fieldset>
+      <label class="fld" id="ed-wait-wrap"><span>Жду от кого / чего</span><input id="ed-wait" type="text" autocomplete="off" placeholder="Например: ответ Вики"></label>
+      <div class="fld-row"><label class="fld"><span>Начало</span><input id="ed-start" type="date"></label><label class="fld"><span id="ed-due-l">Срок</span><input id="ed-due" type="date"></label></div>
+      <div class="fld-row"><label class="fld"><span>Время</span><input id="ed-time" type="time"></label><label class="fld"><span>До</span><input id="ed-tend" type="time"></label></div>
+      <fieldset class="seg task-only"><legend>Приоритет</legend><div class="opts" id="ed-prio"></div></fieldset>
+      <label class="fld"><span>Заметка</span><textarea id="ed-note" rows="3"></textarea></label>
+      <div class="fld"><span>Подзадачи</span><ul id="ed-subs"></ul>
+        <div class="sub-add"><label class="sr" for="ed-sub-new">Новая подзадача</label><input id="ed-sub-new" type="text" placeholder="Новая подзадача — Enter" autocomplete="off"><button type="button" class="btn" id="ed-sub-btn">Добавить</button></div></div>
+      <div class="toggles"><label class="sw task-only"><input type="checkbox" id="ed-daily">Ежедневная привычка</label><label class="sw"><input type="checkbox" id="ed-pin">Обратный отсчёт в «Фокусе»</label></div>
+    </div>
+    <footer class="dlg-f"><button type="button" class="btn ghost danger" id="ed-del" aria-label="Удалить"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="lbl-m">Удалить</span></button><span class="sp"></span><button type="button" class="btn ghost" data-close>Отмена</button><button type="submit" class="btn primary">Сохранить</button></footer>
+  </form>
+</dialog>
+
+<!-- settings -->
+<dialog class="dlg" id="dlg-set">
+  <form id="f-set" novalidate>
+    <header class="dlg-h"><h2>Данные и синхронизация</h2><button type="button" class="icon-btn" data-close aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div class="dlg-b">
+      <section class="set-sec">
+        <h3><svg class="i" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.6 4.2 4.2 0 0 0 7 18z"/></svg>Синхронизация через GitHub Gist</h3>
+        <p>Без неё данные живут только в этом браузере. С ней — одинаковые на телефоне и ноутбуке: трекер хранит всё в приватном gist на твоём GitHub. Нужен токен с правом <b>gist</b> (GitHub → Settings → Developer settings → Personal access tokens). Токен хранится только в этом браузере.</p>
+        <label class="fld"><span>Токен GitHub</span><input id="s-token" type="password" autocomplete="off" placeholder="ghp_… или github_pat_…"></label>
+        <label class="fld"><span>ID gist (пусто — создастся сам)</span><input id="s-gist" type="text" autocomplete="off" placeholder="на втором устройстве вставь ID с первого"></label>
+        <div class="btns"><button type="button" class="btn primary" id="s-connect">Подключить</button><button type="button" class="btn" id="s-pull">Загрузить из облака</button><button type="button" class="btn ghost danger" id="s-off">Отключить</button></div>
+        <div class="sync-state" id="s-state">не подключено</div>
+      </section>
+      <section class="set-sec">
+        <h3><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Резервная копия</h3>
+        <p>Файл JSON со всеми задачами — можно сохранить и потом загрузить обратно.</p>
+        <div class="btns"><button type="button" class="btn" id="s-export">Скачать JSON</button><label class="btn" for="s-import" tabindex="0">Загрузить JSON</label><input id="s-import" type="file" accept="application/json,.json" class="sr"></div>
+      </section>
+      <section class="set-sec">
+        <h3><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>Начать заново</h3>
+        <p>Вернуть исходный список задач из первого запуска. Текущие данные пропадут.</p>
+        <div class="btns"><button type="button" class="btn ghost danger" id="s-reset">Сбросить к исходным</button></div>
+      </section>
+    </div>
+  </form>
+</dialog>
+
+<!-- confirm -->
+<dialog class="dlg" id="dlg-ok" style="width:min(420px,calc(100vw - 20px))">
+  <form method="dialog">
+    <div class="dlg-b" style="padding-top:20px"><p id="ok-t" style="margin:0;font-size:15px"></p></div>
+    <footer class="dlg-f"><span class="sp"></span><button value="no" class="btn ghost">Отмена</button><button value="yes" class="btn primary" id="ok-yes">Да</button></footer>
+  </form>
+</dialog>
+
+<script>
+(()=>{
+'use strict';
+/* ================= constants ================= */
+const AREAS={
+  work:{name:'Работа',v:'--a-work'},
+  study:{name:'Учёба',v:'--a-study'},
+  personal:{name:'Личное',v:'--a-personal'},
+  gifts:{name:'Подарки',v:'--a-gifts'}
+};
+const STATUSES=[
+  {id:'todo',name:'К выполнению'},
+  {id:'doing',name:'В работе'},
+  {id:'waiting',name:'Жду ответа'},
+  {id:'done',name:'Готово'}
+];
+const PRIOS=[{id:1,name:'Высокий'},{id:2,name:'Обычный'},{id:3,name:'Низкий'}];
+const LS_DATA='orbit.data.v1', LS_PREF='orbit.prefs.v2', LS_SYNC='orbit.sync.v1';
+
+/* ================= icons ================= */
+const P={
+  todo:'<circle cx="12" cy="12" r="8"/>',
+  doing:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/>',
+  waiting:'<path d="M7 3.5h10M7 20.5h10M8 3.5c0 5 8 5.5 8 8.5s-8 3.5-8 8.5M16 3.5c0 5-8 5.5-8 8.5s8 3.5 8 8.5"/>',
+  done:'<circle cx="12" cy="12" r="8"/><path d="M8.5 12.3l2.4 2.4 4.6-4.9"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+  up:'<path d="M12 19V5M6 11l6-6 6 6"/>',
+  repeat:'<path d="M17 3l3 3-3 3M4 12v-2a4 4 0 0 1 4-4h12M7 21l-3-3 3-3M20 12v2a4 4 0 0 1-4 4H4"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  note:'<path d="M5 6h14M5 11h14M5 16h9"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  chev:'<path d="M9 6l6 6-6 6"/>'
+};
+const ic=(n,cls='')=>`<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+
+/* ================= utils ================= */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>iso(new Date());
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const toMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const uid=()=>'i'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const MON_G=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MON_S=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const MON_N=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const WD_S=['вс','пн','вт','ср','чт','пт','сб'];
+const WD_F=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+const WD_ACC=['в воскресенье','в понедельник','во вторник','в среду','в четверг','в пятницу','в субботу'];
+const plural=(n,f)=>{n=Math.abs(n)%100;const n1=n%10;if(n>10&&n<20)return f[2];if(n1>1&&n1<5)return f[1];if(n1===1)return f[0];return f[2]};
+const DAYS=['день','дня','дней'];
+const fmtShort=s=>{const d=parse(s);return `${d.getDate()} ${MON_S[d.getMonth()]}`};
+const fmtLong=s=>{const d=parse(s);return `${d.getDate()} ${MON_G[d.getMonth()]}`};
+const isWE=s=>{const w=parse(s).getDay();return w===0||w===6};
+function rel(s){
+  const n=diff(today(),s);
+  if(n===0)return 'сегодня'; if(n===1)return 'завтра'; if(n===2)return 'послезавтра';
+  if(n===-1)return 'вчера'; if(n<0)return `${-n} ${plural(n,DAYS)} назад`;
+  if(n<7)return WD_ACC[parse(s).getDay()];
+  return `через ${n} ${plural(n,DAYS)}`;
+}
+const store={
+  get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+};
+
+/* ================= seed ================= */
+function seed(){
+  const D=(m,d)=>`2026-${pad(m)}-${pad(d)}`;
+  const now=new Date().toISOString();
+  const S=(...t)=>t.map(x=>({id:uid(),t:x,d:false}));
+  const T=o=>Object.assign({id:uid(),kind:'task',status:'todo',prio:2,start:'',due:'',time:'',timeEnd:'',note:'',waitFor:'',subs:[],daily:false,log:[],pin:false,created:now,updated:now},o);
+  const E=o=>T(Object.assign({kind:'event'},o));
+  return [
+    // ---------- РАБОТА ----------
+    T({area:'work',title:'Закупка: прохождение Комиссии по ценам (обоснование НМЦД)',status:'doing',prio:1,start:D(12,3),due:D(12,4),
+       note:'Закупка на этапе рассмотрения начальной (максимальной) цены договора на Комиссии по ценам. Следующие шаги — чт/пт этой недели.',
+       subs:S('Согласовать с Ольгой Чирковой визу финансистов','Договориться с О. Чирковой о дальнейшем прохождении комиссии')}),
+    T({area:'work',title:'Голосовед: подробно отписать руководителям по итогам обратной связи',status:'doing',prio:1,due:D(12,3),
+       note:'Совещание: я, ВВ и Екатерина Безгина (отдел протоколистов) — она дала обратную связь по Голосоведу. Нужно подробно изложить её руководителям.'}),
+    T({area:'work',title:'Приказ о вводе Голосоведа в опытную эксплуатацию',prio:2,start:D(12,7),due:D(12,11),
+       note:'Приказ готов. На следующей неделе согласовать с РА и запустить в 1С.',subs:S('Согласовать приказ с РА','Запустить приказ в 1С')}),
+    T({area:'work',title:'Доступ к 1С Учебного центра',status:'waiting',prio:3,waitFor:'подробности от РА',
+       note:'Запросили доступ — получили отказ со ссылкой на «некомпетентность». Роман Саныч сказал пока отложить вопрос. Жду от РА более подробной информации.'}),
+    T({area:'work',title:'Рекламные материалы по Учебному центру',prio:3,note:'Дедлайна нет. Исходные материалы прислал Сафаров.'}),
+    T({area:'work',title:'Погружение в ИИ-модели и оборудование',status:'doing',prio:3,daily:true,
+       note:'Задача на перспективу: каждый день понемногу разбираться, как устроены модели и на каком железе они работают.'}),
+    T({area:'work',title:'Принести на работу новогодние игрушки',prio:2,due:D(12,4),subs:S('Найти игрушки дома — вечер 3 декабря')}),
+    T({area:'work',title:'Отпроситься у РА на дистанционный день 8 декабря',prio:1,due:D(12,7),note:'8-го: в 13:00 врач, в 19:00 научная конференция.'}),
+    E({area:'work',title:'Корпоратив — боулинг в Москва-Сити',due:D(12,11)}),
+    E({area:'work',title:'Сдача крови на работе',due:D(12,15)}),
+
+    // ---------- УЧЁБА ----------
+    T({area:'study',title:'Человеческий фактор: задание к семинару',status:'doing',prio:1,due:D(12,3)}),
+    T({area:'study',title:'Отнести заявления в учебную часть',prio:2,due:D(12,3)}),
+    T({area:'study',title:'Программирование: подготовка к экзамену',status:'doing',prio:1,start:D(12,3),due:D(12,4),
+       subs:S('Доработать материалы — 3 дек','Выучить материалы — вечер 3 дек','Повторить перед экзаменом — 4 дек')}),
+    E({area:'study',title:'Экзамен по программированию',due:D(12,4),time:'18:00',note:'На ЭФ.'}),
+    T({area:'study',title:'Практика: отчёт научного руководителя',status:'waiting',prio:2,due:D(12,7),waitFor:'научрук: отжать в майэконе и подготовить отчёт',
+       note:'Научный руководитель должен отжать на майэконе, подготовить свой отчёт и запустить процесс дальше. Дедлайн — 7 декабря.'}),
+    T({area:'study',title:'НИР: ответ научницы по тексту от 16 ноября',status:'waiting',prio:2,waitFor:'ответ научницы'}),
+    T({area:'study',title:'Подготовить доклад к научной конференции',prio:1,start:D(12,5),due:D(12,8),
+       note:'Выступаю 8 декабря в 19:00 с материалом по теме магистерской.',subs:S('Структура и тезисы','Презентация','Прогон выступления')}),
+    T({area:'study',title:'НИР: текст статьи для журнала',prio:2,start:D(12,9),due:D(12,31)}),
+    E({area:'study',title:'Пары по человеческому фактору',due:D(12,7),time:'19:00',timeEnd:'22:00',note:'Эконом.'}),
+    E({area:'study',title:'Научная конференция — мой доклад',due:D(12,8),time:'19:00',note:'Эконом. Доклад по теме магистерской.'}),
+    E({area:'study',title:'Пара по НПС',due:D(12,9),note:'Можно пересечься с Эдом, Женей и Полиной — вручить подарки.'}),
+    E({area:'study',title:'Экзамен по человеческому фактору',due:D(12,10)}),
+    E({area:'study',title:'Экзамен по НПС (дистанционно)',due:D(12,14)}),
+
+    // ---------- ЛИЧНОЕ ----------
+    E({area:'personal',title:'Wow Cup — теннисный турнир',due:D(12,5),time:'14:00',timeEnd:'19:30'}),
+    T({area:'personal',title:'Заехать в Lamoda на Тайнинской улице',prio:2,due:D(12,5),time:'20:00',note:'После Wow Cup.'}),
+    T({area:'personal',title:'Поздравить Соню Прокопьеву с днём рождения',prio:2,due:D(12,3)}),
+    T({area:'personal',title:'Ответить человеку по правам',prio:2,due:D(12,3),
+       note:'Извиниться и сказать, что дам ответ в понедельник, когда буду в Москве.',subs:S('Написать сейчас: извиниться, ответ — в пн','Дать ответ — пн, 7 декабря')}),
+    T({area:'personal',title:'Мальчишник Рината: проработать варианты и ответить в беседу',status:'doing',prio:1,due:D(12,3),
+       note:'Мониторить ответы на Авито. Сам мальчишник — 12 декабря, к нему всё должно быть придумано.'}),
+    T({area:'personal',title:'Заказать подрамник 80×100',status:'waiting',prio:1,due:D(12,5),waitFor:'ответ Вики (обещала сегодня)',
+       note:'Как Вика ответит — сразу заказываем. Срок — до утра субботы.'}),
+    T({area:'personal',title:'Написать в чат соседей про ёлку в подъезде',prio:2,due:D(12,4),
+       note:'6 декабря собираю ёлку в подъезде — все могут присоединиться. 5 декабря (сб) собираю свою ёлку в квартире.'}),
+    E({area:'personal',title:'Собираю ёлку в квартире',due:D(12,5)}),
+    E({area:'personal',title:'Ёлка в подъезде с соседями',due:D(12,6)}),
+    T({area:'personal',title:'Поздравить Дениса Анатольевича с днём рождения',prio:2,due:D(12,6)}),
+    T({area:'personal',title:'Примерить вещи в своём пункте Lamoda',prio:3,due:D(12,6),note:'Когда Вика уйдёт на тренировку.'}),
+    T({area:'personal',title:'Встретиться с родителями',prio:2,due:D(12,10),note:'Варианты: вторник 8 декабря или четверг 10 декабря (если будет автомат по экзамену).'}),
+    T({area:'personal',title:'Забрать с Ozon чай (для Жени, Эда и Полины)',prio:2,due:D(12,8)}),
+    T({area:'personal',title:'Договориться с Женей Сазоновым о встрече 9 дек на паре по НПС',prio:2,due:D(12,7)}),
+    T({area:'personal',title:'Договориться с Эдом и Полиной: 9 или 10 декабря в универе',prio:2,due:D(12,7)}),
+    T({area:'personal',title:'Даня: договориться о встрече в Пекине 27 декабря',prio:2,due:D(12,20)}),
+    E({area:'personal',title:'Приём у Желудевой — осмотр верхнего ретейнера',due:D(12,8),time:'13:00',note:'Клиника «Президент», Ярославское шоссе.'}),
+    E({area:'personal',title:'Мальчишник Рината',due:D(12,12)}),
+    E({area:'personal',title:'Экскурсия на фабрику малины в шоколаде с Викой',due:D(12,13),time:'18:00'}),
+    E({area:'personal',title:'День рождения Жени Сазонова',due:D(12,16)}),
+    E({area:'personal',title:'Дружеский корпоратив: теннис и клуб «Заварка»',due:D(12,18),note:'С Гео. Дата — 18 или 19 декабря, уточнить.'}),
+    E({area:'personal',title:'Концерт Маркула с Алиной Ивановой',due:D(12,25)}),
+    E({area:'personal',title:'Свадьба Иры и Рината',due:D(12,26),note:'Днём.'}),
+    E({area:'personal',title:'Вылет на Пхукет из Шереметьево',due:D(12,26),time:'16:00',pin:true,note:'С Даней и Ксюшей. Время примерное — около 16:00.'}),
+
+    // ---------- ПОДАРКИ ----------
+    T({area:'gifts',title:'Мама — набор посуды',prio:2,note:'Вариант лежит в избранном в Telegram.',subs:S('Выбрать набор','Заказать')}),
+    T({area:'gifts',title:'Папа — кроссовки HOKA K2',status:'waiting',prio:2,due:D(12,20),waitFor:'доставка HOKA (может сдвинуться до 20 дек)',
+       note:'На Ozon уже пришли две пары кроссовок, но в приоритете HOKA K2.'}),
+    T({area:'gifts',title:'Папа — морепродукты с Сахалина',prio:2,start:D(12,10),due:D(12,15),note:'Заказать в окно 10–15 декабря.'}),
+    T({area:'gifts',title:'Бабушка и дедушка — придумать подарок',prio:2}),
+    T({area:'gifts',title:'Оливер — придумать и заказать',prio:2}),
+    T({area:'gifts',title:'ЕВ — придумать и купить',prio:2}),
+    T({area:'gifts',title:'РА — придумать и купить',prio:2}),
+    T({area:'gifts',title:'Даня — придумать и купить',prio:2}),
+    T({area:'gifts',title:'Женя Сазонов — новогодний набор',prio:2,due:D(12,9),note:'Вручить 9 декабря на паре по НПС.',
+       subs:S('Чай (забрать с Ozon)','Бабушкин компот','Ёлка с Садовода')}),
+    T({area:'gifts',title:'Женя Сазонов — подарок на день рождения',prio:1,due:D(12,16)}),
+    T({area:'gifts',title:'Эд — новогодний набор',prio:2,due:D(12,10),subs:S('Чай (забрать с Ozon)','Ёлка с Садовода','Что-то ещё из дома — выбрать')}),
+    T({area:'gifts',title:'Полина — новогодний набор',prio:2,due:D(12,10),subs:S('Ёлка','Чай (забрать с Ozon)','Календарь','Стопки')})
+  ];
+}
+
+/* ================= state ================= */
+let state=store.get(LS_DATA);
+if(!state||!Array.isArray(state.items)){state={v:2,updated:new Date().toISOString(),items:seed()};store.set(LS_DATA,state)}
+if((state.v||1)<2){ // перенос: Wow Cup и Lamoda — на субботу 5 декабря
+  state.items.forEach(i=>{if((/^Wow Cup/.test(i.title)||/Lamoda на Тайнинской/.test(i.title))&&i.due==='2026-12-03'){i.due='2026-12-05';i.updated=new Date().toISOString()}});
+  state.v=2;state.updated=new Date().toISOString();store.set(LS_DATA,state);
+}
+let prefs=Object.assign({view:'timeline',area:'all',theme:'dark',tlDone:false},store.get(LS_PREF)||{});
+let sync=Object.assign({token:'',gist:''},store.get(LS_SYNC)||{});
+let q='';
+const byId=id=>state.items.find(i=>i.id===id);
+const savePrefs=()=>store.set(LS_PREF,prefs);
+function commit(opts={}){
+  state.updated=new Date().toISOString();
+  if(!store.set(LS_DATA,state)&&!opts.quiet)toast('Не удалось сохранить в этом браузере — скачай копию в настройках');
+  scheduleSync();
+  render();
+}
+function touch(it){it.updated=new Date().toISOString()}
+
+/* ================= filters & helpers ================= */
+function matches(it){
+  if(prefs.area!=='all'&&it.area!==prefs.area)return false;
+  if(q){
+    const h=(it.title+' '+it.note+' '+it.waitFor+' '+it.subs.map(s=>s.t).join(' ')+' '+AREAS[it.area].name).toLowerCase();
+    if(!h.includes(q))return false;
+  }
+  return true;
+}
+const isDone=it=>it.status==='done';
+const isOver=it=>!isDone(it)&&it.due&&it.due<today()&&!(it.kind==='event');
+const areaVar=it=>`var(${AREAS[it.area]?.v||'--muted'})`;
+function dueChip(it,withDate=true){
+  if(!it.due)return '';
+  const n=diff(today(),it.due);
+  let cls='due';
+  if(!isDone(it)){ if(n<0&&it.kind==='task')cls+=' over'; else if(n===0)cls+=' today'; else if(n<=2)cls+=' soon'; }
+  const label=n<0&&it.kind==='task'&&!isDone(it)?`просрочено · ${fmtShort(it.due)}`:(n>=0&&n<3?rel(it.due):fmtShort(it.due));
+  return `<span class="${cls}">${ic(n<0&&it.kind==='task'&&!isDone(it)?'flag':'cal')}${esc(label)}${it.time&&withDate?' · '+esc(it.time):''}</span>`;
+}
+function subsProg(it){
+  if(!it.subs.length)return '';
+  const d=it.subs.filter(s=>s.d).length,p=Math.round(d/it.subs.length*100);
+  return `<span class="subp" title="Подзадачи">${d}/${it.subs.length}<span class="sbar"><i style="width:${p}%"></i></span></span>`;
+}
+const sortItems=(a,b)=>{
+  const da=a.due||'9999',db=b.due||'9999'; if(da!==db)return da<db?-1:1;
+  const ta=a.time||'99',tb=b.time||'99'; if(ta!==tb)return ta<tb?-1:1;
+  return (a.prio||2)-(b.prio||2);
+};
+function streak(it){
+  const set=new Set(it.log||[]);let d=today(),n=0;
+  if(!set.has(d))d=addDays(d,-1);
+  while(set.has(d)){n++;d=addDays(d,-1)}
+  return n;
+}
+function toggleDone(it){
+  if(isDone(it)){it.status=it.prev&&it.prev!=='done'?it.prev:'todo'}
+  else{it.prev=it.status;it.status='done'}
+  touch(it);
+}
+function toggleDaily(it){
+  const t=today();it.log=it.log||[];
+  it.log=it.log.includes(t)?it.log.filter(x=>x!==t):[...it.log,t].slice(-120);
+  touch(it);
+}
+
+/* ================= header ================= */
+function renderClock(){
+  const now=new Date();
+  $('#clock').textContent=`${WD_S[now.getDay()]} ${now.getDate()} ${MON_S[now.getMonth()]} · ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const ms=+now;
+  const timed=state.items.filter(i=>i.due&&i.time&&!isDone(i)).map(i=>{
+    const base=parse(i.due).getTime();
+    return {i,at:base+toMin(i.time)*6e4,end:i.timeEnd?base+toMin(i.timeEnd)*6e4:null};
+  }).sort((a,b)=>a.at-b.at);
+  const cur=timed.find(x=>x.end&&x.at<=ms&&ms<=x.end);
+  const nxt=timed.find(x=>x.at>ms);
+  let html='';
+  if(cur)html+=`<span class="pulse"></span>Сейчас: <b>${esc(cur.i.title)}</b> до ${esc(cur.i.timeEnd)}`;
+  if(nxt){
+    const d=iso(new Date(nxt.at));
+    const when=d===today()?nxt.i.time:`${diff(today(),d)===1?'завтра':WD_S[parse(d).getDay()]+' '+fmtShort(d)} ${nxt.i.time}`;
+    html+=(html?' · ':'')+`Далее ${esc(when)}: <b>${esc(nxt.i.title)}</b>`;
+  }
+  $('#nowline').innerHTML=html||'Ближайших событий со временем нет';
+}
+function renderTheme(){
+  document.documentElement.dataset.theme=prefs.theme;
+  $('meta[name=theme-color]').content=prefs.theme==='light'?'#edf1f7':'#0b1019';
+  $('#btn-theme').innerHTML=ic(prefs.theme==='light'?'moon':'sun');
+}
+function renderChips(){
+  const cnt=a=>state.items.filter(i=>!isDone(i)&&(a==='all'||i.area===a)).length;
+  const list=[['all','Все','--signal'],...Object.entries(AREAS).map(([k,v])=>[k,v.name,v.v])];
+  $('#chips').innerHTML=list.map(([k,n,v])=>`<button class="chip" data-area="${k}" aria-pressed="${prefs.area===k}" style="--ac:var(${v})"><span class="dotc"></span>${n}<span class="n">${cnt(k)}</span></button>`).join('');
+}
+function renderTabs(){$$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.view===prefs.view))}
+
+/* ================= FOCUS ================= */
+function rowHTML(it,{showDate=false,timeCol=true}={}){
+  const ev=it.kind==='event';
+  const sub=[`<span class="tag" style="--ac:${areaVar(it)}"><span class="dotc"></span>${AREAS[it.area].name}</span>`];
+  if(ev)sub.push(`<span class="kind-ev">событие</span>`);
+  if(it.status==='waiting'&&it.waitFor)sub.push(`<span class="wait-who">${ic('waiting')}${esc(it.waitFor)}</span>`);
+  if(it.status==='doing')sub.push(`<span class="st-ic-doing" style="display:inline-flex;align-items:center;gap:4px">${ic('doing')}в работе</span>`);
+  if(it.subs.length)sub.push(subsProg(it));
+  if(it.prio===1&&!isDone(it)&&!ev)sub.push(`<span class="flag">${ic('up')}важно</span>`);
+  return `<div class="row ${isDone(it)?'done':''}" data-open="${it.id}" tabindex="0">
+    <button class="chk ${ev?'ev':''} ${isDone(it)?'on':''}" data-toggle="${it.id}" aria-label="${isDone(it)?'Вернуть в работу':'Отметить выполненным'}: ${esc(it.title)}">${ic('check')}</button>
+    ${timeCol||it.time?`<span class="time ${it.time?'':'none'}">${it.time?esc(it.time):'—'}</span>`:''}
+    <div class="main"><div class="t">${esc(it.title)}</div><div class="sub">${sub.join('')}</div></div>
+    ${showDate?dueChip(it,false):''}
+  </div>`;
+}
+function renderFocus(el){
+  const t=today(), d=parse(t);
+  const all=state.items.filter(matches);
+  const overdue=all.filter(isOver).sort(sortItems);
+  const todays=all.filter(i=>i.due===t&&!i.daily).sort(sortItems);
+  const todayDone=todays.filter(isDone).length;
+  const upcoming=all.filter(i=>i.due&&i.due>t&&i.due<=addDays(t,14)&&!isDone(i)).sort(sortItems);
+  const waiting=all.filter(i=>i.status==='waiting').sort(sortItems);
+  const doing=all.filter(i=>i.status==='doing'&&i.due!==t&&!i.daily&&!(i.due&&i.due<t)).sort(sortItems);
+  const habits=all.filter(i=>i.daily&&!isDone(i));
+  const nodate=all.filter(i=>!i.due&&!isDone(i)&&!i.daily&&i.status!=='waiting');
+  const pins=state.items.filter(i=>i.pin&&i.due&&i.due>=t&&!isDone(i)).sort(sortItems);
+
+  const total=todays.length;
+  const summary=`На сегодня <b>${total} ${plural(total,['пункт','пункта','пунктов'])}</b>, закрыто <b>${todayDone}</b>.`+
+    (overdue.length?` <span class="warn">Просрочено: ${overdue.length}.</span>`:' Просроченных нет.')+
+    (waiting.length?` Ждёшь ответа по ${waiting.length} ${plural(waiting.length,['задаче','задачам','задачам'])}.`:'');
+  const segs=Array.from({length:Math.max(total,1)},(_,i)=>`<i class="${i<todayDone?'on':''}"></i>`).join('');
+
+  // upcoming grouped by day
+  const groups={};upcoming.forEach(i=>(groups[i.due]=groups[i.due]||[]).push(i));
+  const upHTML=Object.keys(groups).sort().map(k=>{
+    const dd=parse(k),n=diff(t,k);
+    return `<div class="daygrp"><div class="dayh ${isWE(k)?'we':''}"><b>${WD_F[dd.getDay()]}, ${fmtLong(k)}</b><span>${n===1?'завтра':`через ${n} ${plural(n,DAYS)}`}</span></div>${groups[k].map(i=>rowHTML(i)).join('')}</div>`;
+  }).join('');
+
+  const habitHTML=habits.map(h=>{
+    const set=new Set(h.log||[]);
+    const dots=Array.from({length:7},(_,k)=>{const x=addDays(t,k-6);return `<i class="${set.has(x)?'on':''} ${x===t?'today':''}" title="${fmtShort(x)}"></i>`}).join('');
+    const on=set.has(t),s=streak(h);
+    return `<div class="habit"><div class="main" data-open="${h.id}"><div class="t">${esc(h.title)}</div><div class="dots">${dots}</div></div>
+      <div style="display:grid;gap:6px;justify-items:end"><button class="today-btn ${on?'on':''}" data-daily="${h.id}" aria-pressed="${on}">${ic('check')}${on?'Сделано':'Сегодня'}</button><span class="streak">серия ${s} ${plural(s,DAYS)}</span></div></div>`;
+  }).join('');
+
+  el.innerHTML=`<div class="focus">
+    <section class="panel hero rise">
+      <div><h1>${WD_F[d.getDay()]}, <span>${fmtLong(t)}</span></h1><p>${summary}</p><div class="prog" aria-hidden="true">${segs}</div></div>
+      <div class="beacons">${pins.map(p=>{const n=diff(t,p.due);return `<button class="beacon" data-open="${p.id}"><div class="big">${n}<small>${plural(n,DAYS)}</small></div><div class="lbl">до: ${esc(p.title)}</div></button>`}).join('')}</div>
+    </section>
+    <section class="panel rise" style="animation-delay:.08s">
+      <div class="ph"><h2>Сегодня <span class="n">${todayDone}/${total}</span></h2><span class="hint">${fmtLong(t)}</span></div>
+      ${overdue.length?`<div class="subgrp over">${ic('flag')}Просрочено</div>${overdue.map(i=>rowHTML(i,{showDate:true})).join('')}<div class="subgrp">${ic('cal')}По плану на сегодня</div>`:''}
+      ${todays.length?todays.map(i=>rowHTML(i)).join(''):'<div class="empty">На сегодня ничего не запланировано.</div>'}
+    </section>
+    <section class="panel rise" style="animation-delay:.14s">
+      <div class="ph"><h2>Ближайшие 14 дней <span class="n">${upcoming.length}</span></h2></div>
+      ${upHTML||'<div class="empty">В ближайшие две недели пусто.</div>'}
+    </section>
+    <div class="stack c3 rise" style="animation-delay:.2s">
+      ${habits.length?`<section class="panel"><div class="ph"><h2>Каждый день</h2></div>${habitHTML}</section>`:''}
+      <section class="panel"><div class="ph"><h2>Жду ответа <span class="n">${waiting.length}</span></h2></div>${waiting.map(i=>rowHTML(i,{showDate:true,timeCol:false})).join('')||'<div class="empty">Ни от кого ничего не ждёшь.</div>'}</section>
+      <section class="panel"><div class="ph"><h2>В работе <span class="n">${doing.length}</span></h2></div>${doing.map(i=>rowHTML(i,{showDate:true,timeCol:false})).join('')||'<div class="empty">Нет задач в работе вне сегодняшнего плана.</div>'}</section>
+      <section class="panel"><div class="ph"><h2>Без срока <span class="n">${nodate.length}</span></h2><span class="hint">поставь дату — появится на таймлайне</span></div>${nodate.map(i=>rowHTML(i,{timeCol:false})).join('')||'<div class="empty">У всех задач есть срок.</div>'}</section>
+    </div>
+  </div>`;
+}
+
+/* ================= KANBAN ================= */
+function cardHTML(it){
+  const flags=[];
+  if(it.prio===1&&!isDone(it))flags.push(`<span class="flag" title="Высокий приоритет">${ic('up')}</span>`);
+  if(it.daily)flags.push(`<span class="flag daily" title="Ежедневно">${ic('repeat')}</span>`);
+  const st=STATUSES.find(s=>s.id===it.status);
+  const meta=[dueChip(it),subsProg(it)];
+  if(it.daily){const on=(it.log||[]).includes(today());meta.push(`<button class="today-btn ${on?'on':''}" data-daily="${it.id}" aria-pressed="${on}">${ic('check')}${on?'Сегодня сделано':'Отметить сегодня'}</button><span class="streak">серия ${streak(it)}</span>`)}
+  const m=meta.filter(Boolean).join('');
+  return `<article class="card ${isDone(it)?'is-done':''}" draggable="true" data-id="${it.id}" data-open="${it.id}" tabindex="0">
+    <div class="card-top"><span class="tag" style="--ac:${areaVar(it)}"><span class="dotc"></span>${AREAS[it.area].name}</span>
+      <span class="flags">${flags.join('')}<button class="st-btn" data-stmenu="${it.id}" aria-label="Статус: ${st.name}. Изменить" aria-haspopup="menu">${ic(it.status,'st-ic-'+it.status)}${ic('chev')}</button></span></div>
+    <h3><button class="chk ${isDone(it)?'on':''}" data-toggle="${it.id}" aria-label="${isDone(it)?'Вернуть':'Выполнено'}: ${esc(it.title)}">${ic('check')}</button><span>${esc(it.title)}</span></h3>
+    ${it.status==='waiting'&&it.waitFor?`<div class="wline"><span class="wait-who">${ic('waiting')}${esc(it.waitFor)}</span></div>`:''}
+    ${it.note&&!isDone(it)?`<div class="note">${esc(it.note)}</div>`:''}
+    ${m?`<div class="meta">${m}</div>`:''}
+  </article>`;
+}
+function renderBoard(el){
+  const items=state.items.filter(i=>i.kind==='task'&&matches(i));
+  el.innerHTML=`<div class="board">${STATUSES.map((s,k)=>{
+    let list=items.filter(i=>i.status===s.id);
+    list=s.id==='done'?list.sort((a,b)=>a.updated<b.updated?1:-1):list.sort(sortItems);
+    return `<section class="col rise" style="animation-delay:${k*.05}s" data-col="${s.id}" aria-label="${s.name}">
+      <div class="colh">${ic(s.id,'st-ic-'+s.id)}<b>${s.name}</b><span class="n">${list.length}</span><button class="add" data-addst="${s.id}" aria-label="Добавить в «${s.name}»">${ic('plus')}</button></div>
+      <div class="cards">${list.map(cardHTML).join('')||'<div class="empty">Пусто</div>'}</div></section>`;
+  }).join('')}</div>
+  <p class="board-note">На доске только задачи; события — в «Фокусе» и на таймлайне. Карточки можно перетаскивать мышью, на телефоне — менять статус кнопкой справа сверху.</p>`;
+}
+let dragId=null;
+function bindDnD(el){
+  el.addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(!c)return;dragId=c.dataset.id;c.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch(_){}});
+  el.addEventListener('dragend',e=>{e.target.closest?.('.card')?.classList.remove('dragging');$$('.col.drop').forEach(c=>c.classList.remove('drop'));dragId=null});
+  el.addEventListener('dragover',e=>{const col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();$$('.col.drop').forEach(c=>c!==col&&c.classList.remove('drop'));col.classList.add('drop')});
+  el.addEventListener('drop',e=>{const col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();setStatus(byId(dragId),col.dataset.col)});
+}
+function setStatus(it,st){
+  if(!it||it.status===st)return render();
+  if(st==='done')it.prev=it.status;
+  it.status=st;touch(it);commit();
+  toast(`«${it.title.slice(0,40)}${it.title.length>40?'…':''}» → ${STATUSES.find(s=>s.id===st).name}`);
+}
+
+/* ================= TIMELINE ================= */
+function endInfo(i){
+  const s=i.start||i.due,e=(i.due&&i.due>=s)?i.due:s;
+  const d=parse(e);
+  const main=`${WD_S[d.getDay()]} ${fmtShort(e)}`;
+  const tm=i.timeEnd||i.time||'';
+  let cls='';
+  if(isDone(i))cls='done';else if(isOver(i))cls='over';else if(e===today())cls='today';
+  const n=diff(today(),e);
+  const sub=isDone(i)?'выполнено':(i.timeEnd?`до ${i.timeEnd}`:i.time?`в ${i.time}`:(n===0?'сегодня':n===1?'завтра':n<0?(i.kind==='event'?'прошло':'просрочено'):`через ${n} ${plural(n,DAYS)}`));
+  return {e,cls,html:`${main}<small>${esc(sub)}</small>`,short:i.timeEnd?`${i.time}–${i.timeEnd}`:(diff(s,e)>0?`до ${fmtShort(e)}`:'')};
+}
+function renderTimeline(el){
+  const t=today(),mobile=innerWidth<760;
+  const DW=mobile?36:44,TW=mobile?158:250,EW=mobile?0:104,LW=TW+EW;
+  const items=state.items.filter(i=>matches(i)&&(i.due||i.start)&&(prefs.tlDone||!isDone(i)));
+  let from=addDays(t,-3),to=addDays(t,30);
+  items.forEach(i=>{const s=i.start||i.due,e=i.due||i.start;if(s<from&&!isDone(i))from=s;if(e>to)to=e});
+  if(diff(from,t)>45)from=addDays(t,-45);
+  to=addDays(to,3);
+  const n=diff(from,to)+1,W=n*DW;
+  const days=Array.from({length:n},(_,k)=>addDays(from,k));
+  const months=[];days.forEach(d=>{const m=d.slice(0,7);const last=months[months.length-1];if(last&&last.m===m)last.c++;else months.push({m,c:1})});
+  const mHTML=months.map(x=>{const[y,mm]=x.m.split('-').map(Number);return `<div class="tl-month" style="width:${x.c*DW}px">${MON_N[mm-1]}${mm===1||x===months[0]?' '+y:''}</div>`}).join('');
+  const dHTML=days.map(d=>`<div class="tl-day ${isWE(d)?'we':''} ${d===t?'today':''}" style="width:${DW}px">${WD_S[parse(d).getDay()]}<b>${parse(d).getDate()}</b></div>`).join('');
+  const bg=days.map((d,k)=>isWE(d)?`<div class="tl-bg we" style="left:${LW+k*DW}px;width:${DW}px"></div>`:'').join('')
+    +(t>=from&&t<=to?`<div class="tl-bg now" style="left:${LW+diff(from,t)*DW+DW/2-1}px"></div>`:'');
+  let rows='';
+  for(const[a,meta]of Object.entries(AREAS)){
+    const list=items.filter(i=>i.area===a).sort((x,y)=>{const sx=x.start||x.due,sy=y.start||y.due;return sx<sy?-1:sx>sy?1:sortItems(x,y)});
+    if(!list.length)continue;
+    rows+=`<div class="tl-row grp"><div class="tl-lab" style="width:${LW}px;--ac:var(${meta.v})"><span class="tt"><span class="dotc"></span><span>${meta.name}</span><span class="mono" style="color:var(--muted);font-weight:500">${list.length}</span></span></div><div class="tl-track" style="width:${W}px"></div></div>`;
+    for(const i of list){
+      const s=i.start||i.due,e=(i.due&&i.due>=s)?i.due:s;
+      const i0=diff(from,s),len=diff(s,e)+1;
+      const ev=i.kind==='event',single=len===1;
+      const end=endInfo(i);
+      let cls='bar';
+      cls+=single?(ev?' ev1':' mile'):' span';
+      if(isOver(i))cls+=' over';
+      if(isDone(i))cls+=' is-done';
+      const left=single?i0*DW+DW/2-7:i0*DW+4,width=single?14:len*DW-8;
+      const lbl=`${i.time&&!i.timeEnd?`<small>${esc(i.time)}</small>`:''}${esc(i.title)}${end.short?`<em>${esc(end.short)}</em>`:''}`;
+      rows+=`<div class="tl-row"><div class="tl-lab" style="width:${LW}px" data-open="${i.id}" title="${esc(i.title)}">${mobile?`<span class="tt m"><span>${esc(i.title)}</span><span class="tl-end m ${end.cls}">${end.html}</span></span>`:`<span class="tt"><span>${esc(i.title)}</span></span><span class="tl-end ${end.cls}" style="width:${EW}px">${end.html}</span>`}</div>
+        <div class="tl-track" style="width:${W}px"><div class="${cls}" style="--ac:var(${meta.v});left:${left}px;width:${width}px" data-open="${i.id}" role="button" tabindex="0" aria-label="${esc(i.title)}, ${len>1?'с '+fmtLong(s)+' по ':''}${fmtLong(e)}${i.time?', '+i.time:''}${i.timeEnd?'–'+i.timeEnd:''}"><span class="bl">${lbl}</span></div></div></div>`;
+    }
+  }
+  const undated=state.items.filter(i=>matches(i)&&!i.due&&!i.start&&!isDone(i)).length;
+  const td=parse(t);
+  el.innerHTML=`<section class="panel tl-wrap rise">
+    <div class="tl-bar"><span class="tl-date">${WD_F[td.getDay()]}, ${fmtLong(t)}</span><div class="legend"><span><i class="lg-d"></i>дедлайн</span><span><i class="lg-e"></i>событие</span><span><i class="lg-p"></i>период · черта — конец</span></div>
+      <span class="spacer"></span>${undated?`<span style="font-size:13px;color:var(--muted)">без даты: ${undated}</span>`:''}
+      <label class="sw-inline"><input type="checkbox" id="tl-done" ${prefs.tlDone?'checked':''}>показать выполненные</label>
+      <button class="btn" id="tl-today">${ic('cal')}К сегодня</button></div>
+    ${items.length?`<div class="tl" id="tl"><div class="tl-in" style="width:${LW+W}px">
+      <div class="tl-head"><div class="tl-months"><div class="tl-corner" style="width:${LW}px"></div>${mHTML}</div><div class="tl-days"><div class="tl-corner cols" style="width:${LW}px">${mobile?`<span>Задача · окончание</span>`:`<span style="width:${TW}px">Задача</span><span style="width:${EW}px">Окончание</span>`}</div>${dHTML}</div></div>
+      <div style="position:relative">${bg}${rows}</div></div></div>`:'<div class="tl-empty">Нет задач с датами под этот фильтр.</div>'}
+  </section>`;
+  const tl=$('#tl');
+  const go=()=>{if(tl)tl.scrollLeft=Math.max(0,(diff(from,t)-2)*DW)};
+  go();
+  $('#tl-today').onclick=go;
+  $('#tl-done').onchange=e=>{prefs.tlDone=e.target.checked;savePrefs();render()};
+}
+
+/* ================= render ================= */
+function render(){
+  renderTheme();renderTabs();renderChips();renderClock();
+  const el=$('#view');
+  if(prefs.view==='board')renderBoard(el);
+  else if(prefs.view==='focus')renderFocus(el);
+  else renderTimeline(el);
+}
+
+/* ================= editor ================= */
+const dlgE=$('#dlg-edit'),fE=$('#f-edit');
+let draft=null;
+function radios(cont,name,opts,val){
+  $(cont).innerHTML=opts.map(o=>`<label><input type="radio" name="${name}" value="${o.id}" ${String(o.id)===String(val)?'checked':''}><span>${o.html||esc(o.name)}</span></label>`).join('');
+}
+function openEditor(it,defaults={}){
+  const isNew=!it;
+  draft=it?JSON.parse(JSON.stringify(it)):{id:uid(),kind:'task',status:'todo',prio:2,area:prefs.area!=='all'?prefs.area:'work',start:'',due:'',time:'',timeEnd:'',note:'',waitFor:'',subs:[],daily:false,log:[],pin:false,created:new Date().toISOString(),...defaults};
+  draft._new=isNew;
+  $('#ed-h').textContent=isNew?'Новая задача':(draft.kind==='event'?'Событие':'Задача');
+  $('#ed-name').value=draft.title||'';$('#ed-name').removeAttribute('aria-invalid');$('#ed-err').hidden=true;
+  radios('#ed-kind','kind',[{id:'task',name:'Задача'},{id:'event',name:'Событие'}],draft.kind);
+  radios('#ed-area','area',Object.entries(AREAS).map(([k,v])=>({id:k,html:`<span class="dotc" style="--ac:var(${v.v})"></span>${v.name}`})),draft.area);
+  radios('#ed-status','status',STATUSES.map(s=>({id:s.id,html:`${ic(s.id,'st-ic-'+s.id)}${s.name}`})),draft.status);
+  radios('#ed-prio','prio',PRIOS,draft.prio);
+  $('#ed-wait').value=draft.waitFor||'';
+  $('#ed-start').value=draft.start||'';$('#ed-due').value=draft.due||'';
+  $('#ed-time').value=draft.time||'';$('#ed-tend').value=draft.timeEnd||'';
+  $('#ed-note').value=draft.note||'';
+  $('#ed-daily').checked=!!draft.daily;$('#ed-pin').checked=!!draft.pin;
+  $('#ed-del').hidden=isNew;
+  renderSubs();syncEditorKind();
+  dlgE.showModal();
+  if(isNew)setTimeout(()=>$('#ed-name').focus(),50);
+}
+function syncEditorKind(){
+  const kind=fE.elements.kind.value,st=fE.elements.status?.value;
+  $$('.task-only',fE).forEach(x=>x.hidden=kind==='event');
+  $('#ed-wait-wrap').hidden=kind==='event'||st!=='waiting';
+  $('#ed-due-l').textContent=kind==='event'?'Дата':'Срок';
+}
+function renderSubs(){
+  $('#ed-subs').innerHTML=draft.subs.map((s,k)=>`<li class="${s.d?'d':''}"><button type="button" class="chk ${s.d?'on':''}" data-sd="${k}" aria-label="${s.d?'Снять отметку':'Отметить'}">${ic('check')}</button><input type="text" value="${esc(s.t)}" data-st="${k}" aria-label="Подзадача ${k+1}"><button type="button" class="icon-btn" style="width:36px;height:36px;border:0" data-sx="${k}" aria-label="Удалить подзадачу"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`).join('');
+}
+function addSub(){const v=$('#ed-sub-new').value.trim();if(!v)return;draft.subs.push({id:uid(),t:v,d:false});$('#ed-sub-new').value='';renderSubs()}
+fE.addEventListener('change',e=>{if(e.target.name==='kind'||e.target.name==='status')syncEditorKind()});
+$('#ed-subs').addEventListener('click',e=>{
+  const d=e.target.closest('[data-sd]'),x=e.target.closest('[data-sx]');
+  if(d){const s=draft.subs[+d.dataset.sd];s.d=!s.d;renderSubs()}
+  if(x){draft.subs.splice(+x.dataset.sx,1);renderSubs()}
+});
+$('#ed-subs').addEventListener('input',e=>{const k=e.target.dataset.st;if(k!=null)draft.subs[+k].t=e.target.value});
+$('#ed-sub-btn').onclick=addSub;
+$('#ed-sub-new').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addSub()}});
+fE.addEventListener('submit',e=>{
+  e.preventDefault();
+  const title=$('#ed-name').value.trim();
+  if(!title){$('#ed-name').setAttribute('aria-invalid','true');$('#ed-err').hidden=false;$('#ed-name').focus();return}
+  const el=fE.elements,kind=el.kind.value;
+  let start=$('#ed-start').value,due=$('#ed-due').value;
+  if(start&&!due)due=start;
+  if(start&&due&&start>due)[start,due]=[due,start];
+  if(start===due)start='';
+  const pending=$('#ed-sub-new').value.trim();if(pending){draft.subs.push({id:uid(),t:pending,d:false});$('#ed-sub-new').value=''}
+  Object.assign(draft,{title,kind,area:el.area.value,
+    status:kind==='event'?(draft.status==='done'?'done':'todo'):el.status.value,
+    prio:kind==='event'?2:+el.prio.value,waitFor:$('#ed-wait').value.trim(),start,due,
+    time:$('#ed-time').value,timeEnd:$('#ed-tend').value,note:$('#ed-note').value.trim(),
+    subs:draft.subs.filter(s=>s.t.trim()),daily:kind==='task'&&$('#ed-daily').checked,pin:$('#ed-pin').checked});
+  const isNew=draft._new;delete draft._new;touch(draft);
+  if(isNew)state.items.push(draft);else{const k=state.items.findIndex(i=>i.id===draft.id);state.items[k]=draft}
+  dlgE.close();commit();toast(isNew?'Добавлено':'Сохранено');
+});
+$('#ed-del').onclick=async()=>{
+  if(!(await ask(`Удалить «${draft.title}»?`)))return;
+  const k=state.items.findIndex(i=>i.id===draft.id);if(k<0)return dlgE.close();
+  const [rem]=state.items.splice(k,1);dlgE.close();commit();
+  toast('Удалено',()=>{state.items.splice(k,0,rem);commit()});
+};
+
+/* ================= dialogs common ================= */
+$$('dialog').forEach(d=>{
+  d.addEventListener('click',e=>{if(e.target===d)d.close()});
+  $$('[data-close]',d).forEach(b=>b.onclick=()=>d.close());
+});
+function ask(text){
+  return new Promise(res=>{
+    const d=$('#dlg-ok');$('#ok-t').textContent=text;d.returnValue='';
+    d.addEventListener('close',()=>res(d.returnValue==='yes'),{once:true});
+    d.showModal();$('#ok-yes').focus();
+  });
+}
+
+/* ================= popover ================= */
+const pop=$('#pop');let popFor=null;
+function openPop(btn,id){
+  const it=byId(id);popFor=id;
+  pop.innerHTML=STATUSES.map(s=>`<button role="menuitemradio" aria-checked="${it.status===s.id}" data-setst="${s.id}">${ic(s.id,'st-ic-'+s.id)}${s.name}</button>`).join('');
+  pop.classList.add('open');
+  const r=btn.getBoundingClientRect(),pw=210,ph=pop.offsetHeight;
+  let x=Math.min(r.right-pw,innerWidth-pw-10);x=Math.max(10,x);
+  let y=r.bottom+6;if(y+ph>innerHeight-10)y=r.top-ph-6;
+  pop.style.left=x+'px';pop.style.top=y+'px';
+  pop.querySelector('[aria-checked=true]')?.focus();
+}
+const closePop=()=>{pop.classList.remove('open');popFor=null};
+pop.addEventListener('click',e=>{const b=e.target.closest('[data-setst]');if(!b)return;const it=byId(popFor);closePop();setStatus(it,b.dataset.setst)});
+
+/* ================= toast ================= */
+let tT;
+function toast(text,undo){
+  $('#toast-t').textContent=text;const b=$('#toast-b');b.hidden=!undo;b.onclick=()=>{undo&&undo();$('#toast').classList.remove('show')};
+  $('#toast').classList.add('show');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('show'),undo?5000:2200);
+}
+
+/* ================= global events ================= */
+document.addEventListener('click',e=>{
+  if(popFor&&!e.target.closest('#pop')&&!e.target.closest('[data-stmenu]'))closePop();
+  const tg=e.target.closest('[data-toggle]');
+  if(tg){e.stopPropagation();const it=byId(tg.dataset.toggle);toggleDone(it);commit();if(isDone(it))toast('Готово',()=>{toggleDone(it);commit()});return}
+  const dl=e.target.closest('[data-daily]');
+  if(dl){toggleDaily(byId(dl.dataset.daily));commit();return}
+  const sm=e.target.closest('[data-stmenu]');
+  if(sm){e.stopPropagation();popFor===sm.dataset.stmenu?closePop():openPop(sm,sm.dataset.stmenu);return}
+  const as=e.target.closest('[data-addst]');
+  if(as){openEditor(null,{status:as.dataset.addst});return}
+  const ch=e.target.closest('[data-area]');
+  if(ch){prefs.area=ch.dataset.area;savePrefs();render();return}
+  const tb=e.target.closest('[data-view]');
+  if(tb){prefs.view=tb.dataset.view;savePrefs();render();return}
+  const op=e.target.closest('[data-open]');
+  if(op&&!e.target.closest('dialog')){const it=byId(op.dataset.open);if(it)openEditor(it)}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&popFor){closePop();return}
+  const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)||document.querySelector('dialog[open]');
+  if((e.key==='Enter'||e.key===' ')&&document.activeElement?.dataset?.open&&!typing&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();const it=byId(document.activeElement.dataset.open);it&&openEditor(it);return}
+  if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='/'){e.preventDefault();$('#q').focus()}
+  else if(e.key==='n'||e.key==='т'){e.preventDefault();openEditor(null)}
+  else if(e.key==='1'||e.key==='2'||e.key==='3'){prefs.view=['timeline','focus','board'][+e.key-1];savePrefs();render()}
+});
+$('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';q='';render();e.target.blur()}});
+$('#btn-add').onclick=()=>openEditor(null);
+$('#fab').onclick=()=>openEditor(null);
+$('#btn-theme').onclick=()=>{prefs.theme=prefs.theme==='light'?'dark':'light';savePrefs();renderTheme()};
+bindDnD($('#view'));
+let rT;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>prefs.view==='timeline'&&render(),200)});
+setInterval(()=>{const before=$('#view').dataset.day;renderClock();if(before&&before!==today())render();$('#view').dataset.day=today()},30000);
+$('#view').dataset.day=today();
+
+/* ================= sync (GitHub Gist) ================= */
+const GH='https://api.github.com',FILE='orbit-data.json';
+let syncTimer=null;
+function setSync(st,msg){
+  const dot=$('#sync-dot');dot.className='dot '+(st||'');
+  const el=$('#s-state');
+  const txt={ok:'синхронизировано',pending:'сохраняю…',err:'ошибка: '+(msg||''),off:'не подключено'}[st]||msg||'';
+  el.textContent=(sync.gist&&st!=='off'?`gist ${sync.gist.slice(0,8)}… · `:'')+txt;el.className='sync-state '+(st||'');
+}
+async function gh(path,opts={}){
+  const r=await fetch(GH+path,{...opts,headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+sync.token,...(opts.body?{'Content-Type':'application/json'}:{})}});
+  if(!r.ok){let m=r.status+'';try{m+=' '+(await r.json()).message}catch(_){}throw new Error(m)}
+  return r.json();
+}
+async function pushRemote(){
+  const files={[FILE]:{content:JSON.stringify(state)}};
+  if(!sync.gist){const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'ORBIT — данные трекера задач',public:false,files})});sync.gist=g.id;store.set(LS_SYNC,sync);$('#s-gist').value=g.id}
+  else await gh('/gists/'+sync.gist,{method:'PATCH',body:JSON.stringify({files})});
+  setSync('ok');
+}
+async function pullRemote(){
+  const g=await gh('/gists/'+sync.gist);const f=g.files&&g.files[FILE];
+  if(!f)throw new Error('в gist нет файла '+FILE);
+  const c=f.truncated?await (await fetch(f.raw_url)).text():f.content;
+  const data=JSON.parse(c);if(!data||!Array.isArray(data.items))throw new Error('неверный формат данных');
+  return data;
+}
+function scheduleSync(){
+  if(!sync.token)return;
+  clearTimeout(syncTimer);setSync('pending');
+  syncTimer=setTimeout(()=>{syncTimer=null;pushRemote().catch(e=>setSync('err',e.message))},1200);
+}
+async function syncNow(){
+  if(!sync.token||!sync.gist||syncTimer)return;
+  try{
+    const remote=await pullRemote();
+    if(remote.updated>state.updated){state=remote;store.set(LS_DATA,state);render();setSync('ok');toast('Подтянул свежие данные из облака')}
+    else if(remote.updated<state.updated)await pushRemote();
+    else setSync('ok');
+  }catch(e){setSync('err',e.message)}
+}
+$('#btn-sync').onclick=()=>{$('#s-token').value=sync.token;$('#s-gist').value=sync.gist;$('#dlg-set').showModal()};
+$('#s-connect').onclick=async e=>{
+  const b=e.currentTarget;sync.token=$('#s-token').value.trim();sync.gist=$('#s-gist').value.trim();
+  if(!sync.token){setSync('err','вставь токен');$('#s-token').focus();return}
+  store.set(LS_SYNC,sync);b.disabled=true;setSync('pending');
+  try{
+    if(sync.gist){const remote=await pullRemote();
+      if(remote.updated>state.updated){if(await ask('В облаке данные новее, чем здесь. Загрузить их? (Здесь будут заменены)')){state=remote;store.set(LS_DATA,state);render()}}
+      else await pushRemote();
+      setSync('ok');
+    }else await pushRemote();
+    toast('Синхронизация подключена');
+  }catch(err){setSync('err',err.message)}
+  b.disabled=false;
+};
+$('#s-pull').onclick=async()=>{
+  if(!sync.token||!sync.gist){setSync('err','сначала токен и ID gist');return}
+  try{const r=await pullRemote();if(await ask('Заменить данные здесь данными из облака?')){state=r;store.set(LS_DATA,state);render();setSync('ok');toast('Загружено из облака')}}catch(e){setSync('err',e.message)}
+};
+$('#s-off').onclick=()=>{sync={token:'',gist:sync.gist};store.set(LS_SYNC,sync);$('#s-token').value='';setSync('off');toast('Синхронизация отключена. ID gist сохранён в поле')};
+$('#s-export').onclick=()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`orbit-backup-${today()}.json`;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+};
+$('#s-import').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.items))throw 0;
+    if(await ask(`Загрузить ${d.items.length} задач из файла? Текущие будут заменены.`)){state=d;commit();toast('Данные загружены')}}
+  catch(_){toast('Это не похоже на резервную копию ORBIT')}
+  e.target.value='';
+};
+$('#s-reset').onclick=async()=>{if(await ask('Сбросить всё к исходному списку задач?')){state={v:1,updated:new Date().toISOString(),items:seed()};commit();$('#dlg-set').close();toast('Исходные данные восстановлены')}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderClock();syncNow()}});
+
+/* ================= start ================= */
+setSync(sync.token?'':'off');
+render();
+syncNow();
+})();
+</script>
+</body>
+</html>
